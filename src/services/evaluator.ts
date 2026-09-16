@@ -10,6 +10,10 @@ export interface FermiEvaluationResult {
   grade: 'Grandmaster Estimator' | 'Senior Estimator' | 'Sharp Ballpark' | 'Rough Intuition' | 'Disoriented';
   critique: string;
   comparisonText: string;
+  socraticDiagnosis: string;
+  mentalModel: string;
+  correctiveGuidance: string;
+  canRetry: boolean;
 }
 
 export interface LateralQuestionResult {
@@ -26,6 +30,10 @@ export interface LateralFinalResult {
   grade: 'Sherlockian Deduction' | 'Sharp Investigator' | 'Methodical Detective' | 'Speculative Guess';
   critique: string;
   isCorrect: boolean;
+  socraticDiagnosis: string;
+  mentalModel: string;
+  correctiveGuidance: string;
+  canRetry: boolean;
 }
 
 export interface ArchitectureRadarScores {
@@ -42,6 +50,10 @@ export interface ArchitectureEvaluationResult {
   grade: 'Distinguished Architect' | 'Staff Architect' | 'Senior Engineer' | 'Junior Speccer';
   critique: string;
   alignmentWithExpert: string;
+  socraticDiagnosis: string;
+  mentalModel: string;
+  correctiveGuidance: string;
+  canRetry: boolean;
 }
 
 /**
@@ -63,7 +75,11 @@ export function evaluateFermi(
       factorError: 999,
       grade: 'Disoriented',
       critique: 'Estimate was zero, negative, or invalid. In a Fermi estimation, you must commit to a positive physical order of magnitude.',
-      comparisonText: `Target was ${challenge.displayTarget}.`
+      comparisonText: `Target was ${challenge.displayTarget}.`,
+      socraticDiagnosis: 'Your estimate was non-positive or empty. Physical dimensions require committing to a tangible scale.',
+      mentalModel: challenge.socraticLesson || 'Dimensional Analysis: Always ground your reasoning in positive non-zero physical units.',
+      correctiveGuidance: 'Enter a positive order-of-magnitude number and test your assumptions.',
+      canRetry: true
     };
   }
 
@@ -112,12 +128,26 @@ export function evaluateFermi(
   else grade = 'Disoriented';
 
   let critique = '';
-  if (factorError <= 2.0) {
+  let socraticDiagnosis = '';
+  let mentalModel = challenge.socraticLesson || 'Dimensional Analysis: Break the unmeasurable down into 2-3 observable base rates.';
+  let correctiveGuidance = '';
+  let canRetry = false;
+
+  if (factorError <= 1.8) {
     critique = `Brilliant estimation! You landed within ${factorError.toFixed(1)}x of the ground truth benchmark. Your intuition on the underlying base rates closely mimics real-world demographics.`;
+    socraticDiagnosis = `Outstanding first-principles calibration! Your assumptions on base scales and throughput aligned remarkably close to ground truth reality.`;
+    correctiveGuidance = `You have mastered this dimensional problem. Ready to advance to harder scales!`;
+    canRetry = false;
   } else if (ordersOfMagnitudeOff <= 1.0) {
     critique = `Solid order-of-magnitude intuition! You are off by only ${ordersOfMagnitudeOff.toFixed(1)} orders of magnitude (${factorError.toFixed(1)}x factor). With slightly tighter calibrations on turnover frequency, this is senior-level back-of-the-envelope modeling.`;
+    socraticDiagnosis = `You found the right physical ballpark (${factorError.toFixed(1)}x factor), but your assumptions drifted in early decomposition. A minor 1.5x over-estimate in step 1 compounded with a 2x error in step 2 to swing your final number.`;
+    correctiveGuidance = `Coach Clue: Check your unit conversions or baseline volume. Step 1 reference: "${challenge.sampleDecomposition[0]?.step || 'Base population/volume'}". Refine your steps and test your adjusted calculation!`;
+    canRetry = true;
   } else {
     critique = `You are off by ${ordersOfMagnitudeOff.toFixed(1)} orders of magnitude (${factorError.toFixed(0)}x). Notice how compounding slight over- or under-estimates in earlier stages exponentially skews the final product. Inspect the canonical decomposition below to calibrate your baseline.`;
+    socraticDiagnosis = `Your estimate diverged by ${ordersOfMagnitudeOff.toFixed(1)} orders of magnitude (${factorError.toFixed(0)}x error). This classic cognitive error occurs when anchoring on extreme outliers or mixing unit scales (e.g. bits vs bytes, daily vs annual throughput).`;
+    correctiveGuidance = `Coach Intervention: Start from the absolute simplest physical anchor: "${challenge.hints[0] || 'Anchor on base population, then apply conservative daily conversion.'}" Adjust your order of magnitude and refine!`;
+    canRetry = true;
   }
 
   const comparisonText = `Your estimate: ${userEstimate.toLocaleString()} ${challenge.unit} vs Ground Truth: ${challenge.displayTarget}`;
@@ -131,7 +161,11 @@ export function evaluateFermi(
     factorError,
     grade,
     critique,
-    comparisonText
+    comparisonText,
+    socraticDiagnosis,
+    mentalModel,
+    correctiveGuidance,
+    canRetry
   };
 }
 
@@ -234,10 +268,21 @@ export function evaluateLateralHypothesis(
   else if (totalScore >= 50) grade = 'Methodical Detective';
 
   let critique = '';
+  let socraticDiagnosis = '';
+  let mentalModel = challenge.socraticLesson || 'Assumption Inversion: List every "obvious" premise you took for granted, then ask what happens if the opposite is true.';
+  let correctiveGuidance = '';
+  let canRetry = false;
+
   if (isCorrect) {
     critique = `Outstanding deduction! You cracked the conundrum in ${questionCount} questions. You saw through the misleading cognitive framing and pinpointed the core reality: ${challenge.solution}`;
+    socraticDiagnosis = `Superb lateral breakthrough! You dismantled the red-herring premise and traced the anomaly back to its actual physical/system origin.`;
+    correctiveGuidance = `Core mechanism deduced: "${challenge.coreInsight}". Your intuition pierced the cognitive illusion.`;
+    canRetry = false;
   } else {
     critique = `Not quite there. While you probed several angles, you didn't quite capture the critical twist: ${challenge.solution}`;
+    socraticDiagnosis = `Cognitive Framing Trap: You assumed standard baseline conditions. Notice what you assumed without proof: Is the obstacle physical? Was the timeline continuous? Did the obvious cause actually happen?`;
+    correctiveGuidance = `Coach Clue: ${challenge.hints[0] || 'Ask questions that test the environment and unstated physical constraints.'} Don't give up—refine your hypothesis and submit again!`;
+    canRetry = true;
   }
 
   return {
@@ -247,7 +292,11 @@ export function evaluateLateralHypothesis(
     hypothesisCoverageScore,
     grade,
     critique,
-    isCorrect
+    isCorrect,
+    socraticDiagnosis,
+    mentalModel,
+    correctiveGuidance,
+    canRetry
   };
 }
 
@@ -305,6 +354,23 @@ export function evaluateArchitecture(
   else if (totalScore >= 75) grade = 'Staff Architect';
   else if (totalScore >= 60) grade = 'Senior Engineer';
 
+  let socraticDiagnosis = '';
+  let mentalModel = challenge.socraticLesson || 'No Free Lunches: Every architectural decision is a loan borrowed against future operational complexity.';
+  let correctiveGuidance = '';
+  let canRetry = totalScore < 80;
+
+  if (totalScore >= 80) {
+    socraticDiagnosis = `Pragmatic Trade-off Mastery! You respected hard operational limits, surfaced necessary compromises, and avoided single-point-of-failure fallacies.`;
+    correctiveGuidance = `Industry consensus: "${challenge.expertVerdict}". Your design stands on firm engineering grounding.`;
+  } else {
+    socraticDiagnosis = `Incomplete Failure Boundary: ${
+      validCons.length === 0
+        ? 'You presented an ideal scenario with zero operational cons. Production networks will quickly expose unmodeled failure modes.'
+        : 'Your defense lacked specific mitigation for high-concurrency contention or cascading partition recovery.'
+    }`;
+    correctiveGuidance = `Coach Intervention: Watch out for this classic anti-pattern: "${challenge.antiPattern}". Strengthen your failure modes, detail operational tradeoffs, and re-defend!`;
+  }
+
   const critique = `Your architectural defense for "${chosenOption?.name || 'Selected Option'}" earned a score of ${totalScore}/100. ${
     validCons.length > 0 ? 'You demonstrated strong engineering maturity by openly surfacing key operational drawbacks.' : 'Warning: An architect who claims a design has no cons is setting up an outage.'
   } Notice how your analysis compares to the industry consensus verdict below.`;
@@ -320,7 +386,11 @@ export function evaluateArchitecture(
     },
     grade,
     critique,
-    alignmentWithExpert: challenge.expertVerdict
+    alignmentWithExpert: challenge.expertVerdict,
+    socraticDiagnosis,
+    mentalModel,
+    correctiveGuidance,
+    canRetry
   };
 }
 

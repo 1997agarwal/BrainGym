@@ -186,12 +186,22 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({
           </div>
         )}
 
-        {/* Pedagogical Critique */}
-        <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700 leading-relaxed space-y-1">
-          <span className="font-black text-indigo-900 block uppercase tracking-wider text-[10px]">
-            Arbiter Analysis & Insight:
-          </span>
-          <p className="font-medium">{result.critique}</p>
+        {/* Pedagogical Critique & Socratic Mental Model */}
+        <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700 leading-relaxed space-y-2">
+          <div>
+            <span className="font-black text-indigo-900 block uppercase tracking-wider text-[10px]">
+              Socratic Coach Diagnosis:
+            </span>
+            <p className="font-medium text-slate-800 mt-0.5">{result.socraticDiagnosis || result.critique}</p>
+          </div>
+          {result.mentalModel && (
+            <div className="pt-2 border-t border-indigo-200/60">
+              <span className="font-black text-indigo-900 block uppercase tracking-wider text-[10px]">
+                First-Principles Mental Model:
+              </span>
+              <p className="font-bold text-indigo-950 mt-0.5">{result.mentalModel}</p>
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}

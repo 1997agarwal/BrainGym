@@ -155,13 +155,15 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="hidden sm:inline">Leaderboard</span>
           </button>
 
-          {/* Daily Streak Flame */}
+          {/* Daily Streak & Workout Counter */}
           <div 
-            title="Daily Workout Streak"
-            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-xs font-black"
+            title={`Daily Workout Streak: ${currentUser?.streakCount || 1} days | Today: ${currentUser?.todayWorkoutCount || 0}/5 drills`}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-xs font-black"
           >
             <Flame className="w-4 h-4 text-orange-500 fill-orange-500 animate-bounce" />
             <span>{currentUser?.streakCount || 1}d</span>
+            <span className="text-orange-300">•</span>
+            <span className="text-[11px] text-orange-900">{currentUser?.todayWorkoutCount || 0}/5</span>
           </div>
 
           {/* Current User Avatar */}

@@ -30,6 +30,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ onComplete }) => {
       brainPoints: 100, // Starter bonus
       streakCount: 1,
       lastPlayedDate: today,
+      todayWorkoutCount: 0,
       unlockedLevel: 1,
       levelScores: {}
     };

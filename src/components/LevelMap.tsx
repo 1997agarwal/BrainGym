@@ -1,23 +1,38 @@
-import React from 'react';
-import { GAME_LEVELS, GameLevel } from '../data/challenges';
-import { UserProfile } from '../services/storage';
+import React, { useState } from 'react';
+import { getLevelsForTopic, GameLevel } from '../data/challenges';
+import { UserProfile, TOPIC_OPTIONS, updateUserTopic, DAILY_WORKOUT_GOAL } from '../services/storage';
 import { playTick, playChime } from '../utils/audio';
-import { Lock, Star, Calculator, Compass, Layers, Zap, Trophy, Play, Check } from 'lucide-react';
+import { Lock, Star, Calculator, Compass, Layers, Zap, Trophy, Play, Check, Flame, Award } from 'lucide-react';
 
 interface LevelMapProps {
   userProfile: UserProfile;
   onSelectLevel: (level: GameLevel) => void;
   onOpenLeaderboard: () => void;
   onOpenBlitz: () => void;
+  onProfileUpdated?: (updated: UserProfile) => void;
 }
 
 export const LevelMap: React.FC<LevelMapProps> = ({
   userProfile,
   onSelectLevel,
   onOpenLeaderboard,
-  onOpenBlitz
+  onOpenBlitz,
+  onProfileUpdated
 }) => {
+  const [activeTopic, setActiveTopic] = useState<string>(userProfile.preferredTopic || 'tech');
+  
+  // Dynamically pull 15 levels specifically for the active category
+  const levels = getLevelsForTopic(activeTopic);
   const unlockedMax = userProfile.unlockedLevel || 1;
+
+  const handleTopicChange = (newTopic: string) => {
+    playTick();
+    setActiveTopic(newTopic);
+    const updated = updateUserTopic(newTopic);
+    if (updated && onProfileUpdated) {
+      onProfileUpdated(updated);
+    }
+  };
 
   // Group levels by world
   const worlds = [
@@ -27,7 +42,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
       subtitle: 'Warm-ups & Cognitive Confidence Building',
       color: 'from-emerald-500 via-teal-500 to-cyan-600',
       badge: 'Confidence Phase',
-      levels: GAME_LEVELS.filter(l => l.worldNumber === 1)
+      levels: levels.filter(l => l.worldNumber === 1)
     },
     {
       worldNumber: 2,
@@ -35,7 +50,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
       subtitle: 'Lateral Intuition & Assumption Shattering',
       color: 'from-indigo-600 via-purple-600 to-pink-500',
       badge: 'Agility Phase',
-      levels: GAME_LEVELS.filter(l => l.worldNumber === 2)
+      levels: levels.filter(l => l.worldNumber === 2)
     },
     {
       worldNumber: 3,
@@ -43,7 +58,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
       subtitle: 'High-Stakes Architecture & Thermodynamics',
       color: 'from-amber-500 via-orange-500 to-rose-600',
       badge: 'Mastery Phase',
-      levels: GAME_LEVELS.filter(l => l.worldNumber === 3)
+      levels: levels.filter(l => l.worldNumber === 3)
     }
   ];
 
@@ -53,8 +68,12 @@ export const LevelMap: React.FC<LevelMapProps> = ({
     return pattern[index % pattern.length];
   };
 
+  const todayCount = userProfile.todayWorkoutCount || 0;
+  const isDailyGoalMet = todayCount >= DAILY_WORKOUT_GOAL;
+  const workoutProgressPct = Math.min(100, Math.round((todayCount / DAILY_WORKOUT_GOAL) * 100));
+
   return (
-    <div className="max-w-3xl mx-auto space-y-12 py-6 animate-fadeIn">
+    <div className="max-w-3xl mx-auto space-y-10 py-6 animate-fadeIn">
       
       {/* Top Welcome & Quick Actions Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border-2 border-slate-200/90 shadow-card flex flex-col sm:flex-row items-center justify-between gap-6 bg-mesh-violet">
@@ -69,7 +88,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
               </h2>
             </div>
             <p className="text-xs text-slate-500 font-bold mt-0.5">
-              Current Level: {unlockedMax} of {GAME_LEVELS.length} • {userProfile.streakCount} Day Streak 🔥
+              Current Level: {unlockedMax} of {levels.length} • {userProfile.streakCount} Day Streak 🔥
             </p>
           </div>
         </div>
@@ -89,6 +108,82 @@ export const LevelMap: React.FC<LevelMapProps> = ({
             <Zap className="w-4 h-4" />
             <span>Quick Blitz</span>
           </button>
+        </div>
+      </div>
+
+      {/* Daily 5-Drill Mental Workout Progress Bar */}
+      <div className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-slate-200/90 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-indigo-50/40 to-amber-50/50">
+        <div className="flex items-center gap-3.5 w-full sm:w-auto">
+          <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${
+            isDailyGoalMet ? 'bg-amber-400 text-amber-950 animate-bounce' : 'bg-indigo-600 text-white'
+          }`}>
+            {isDailyGoalMet ? <Award className="w-6 h-6" /> : <Flame className="w-6 h-6" />}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-black text-slate-900">
+                Today's Brain Workout:
+              </span>
+              <span className={`text-xs font-black px-2 py-0.5 rounded-full ${
+                isDailyGoalMet ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'
+              }`}>
+                {todayCount} / {DAILY_WORKOUT_GOAL} Drills
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">
+              {isDailyGoalMet
+                ? '🎉 Daily Cognitive Workout Goal Reached! Brain resistance exercised!'
+                : 'Complete 5 daily thinking drills to protect against cognitive atrophy.'}
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full sm:w-48 space-y-1.5">
+          <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div 
+              className={`h-full rounded-full transition-all duration-500 ${
+                isDailyGoalMet ? 'bg-gradient-to-r from-amber-400 to-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-pink-500'
+              }`}
+              style={{ width: `${workoutProgressPct}%` }}
+            />
+          </div>
+          <div className="text-[10px] font-bold text-slate-400 text-right">
+            {workoutProgressPct}% Daily Goal
+          </div>
+        </div>
+      </div>
+
+      {/* Dynamic Category Switcher Tabs */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <span>Choose Your Cognitive Domain:</span>
+          </h3>
+          <span className="text-[11px] font-bold text-indigo-600">
+            15 Tailored Levels Each
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          {TOPIC_OPTIONS.map((topic) => {
+            const isSelected = activeTopic.toLowerCase() === topic.id.toLowerCase();
+            return (
+              <button
+                key={topic.id}
+                onClick={() => handleTopicChange(topic.id)}
+                className={`px-3 py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center justify-center gap-1 border-2 ${
+                  isSelected
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-md transform -translate-y-0.5'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`}
+              >
+                <span className="text-sm">{topic.label.split(' ')[0]}</span>
+                <span className="text-[10px] truncate max-w-full">
+                  {topic.label.split(' ').slice(1).join(' ')}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

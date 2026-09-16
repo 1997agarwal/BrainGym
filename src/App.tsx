@@ -13,9 +13,9 @@ import { LeaderboardModal } from './components/LeaderboardModal';
 import { SignupModal } from './components/SignupModal';
 import { GameLevel, FermiChallenge, LateralChallenge, ArchitectureChallenge } from './data/challenges';
 import { FermiEvaluationResult, LateralFinalResult, ArchitectureEvaluationResult } from './services/evaluator';
-import { getUserProfile, recordLevelCompletion, UserProfile, saveUserProfile } from './services/storage';
-import { playTick } from './utils/audio';
-import { Brain } from 'lucide-react';
+import { getUserProfile, recordLevelCompletion, UserProfile, saveUserProfile, DAILY_WORKOUT_GOAL } from './services/storage';
+import { playTick, playFanfare } from './utils/audio';
+import { Brain, Flame, ArrowRight } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -27,6 +27,8 @@ export const App: React.FC = () => {
   const [showLeaderboard, setShowLeaderboard] = useState<boolean>(false);
   const [showPhilosophy, setShowPhilosophy] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [showGoalModal, setShowGoalModal] = useState<boolean>(false);
+
   const [activeScoreModal, setActiveScoreModal] = useState<{
     mode: 'fermi' | 'lateral' | 'architecture';
     result: FermiEvaluationResult | LateralFinalResult | ArchitectureEvaluationResult;
@@ -64,8 +66,13 @@ export const App: React.FC = () => {
   const handleFermiCompleted = (result: FermiEvaluationResult, challenge: FermiChallenge) => {
     const levelNum = activeLevel ? activeLevel.levelNumber : 1;
     const earnedBP = Math.max(50, result.totalScore);
-    const { profile, starsAwarded } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
+    const { profile, starsAwarded, goalJustReached } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
     setCurrentUser({ ...profile });
+
+    if (goalJustReached) {
+      playFanfare();
+      setShowGoalModal(true);
+    }
 
     setActiveScoreModal({
       mode: 'fermi',
@@ -78,8 +85,13 @@ export const App: React.FC = () => {
   const handleLateralCompleted = (result: LateralFinalResult, challenge: LateralChallenge) => {
     const levelNum = activeLevel ? activeLevel.levelNumber : 2;
     const earnedBP = Math.max(50, result.totalScore);
-    const { profile, starsAwarded } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
+    const { profile, starsAwarded, goalJustReached } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
     setCurrentUser({ ...profile });
+
+    if (goalJustReached) {
+      playFanfare();
+      setShowGoalModal(true);
+    }
 
     setActiveScoreModal({
       mode: 'lateral',
@@ -92,8 +104,13 @@ export const App: React.FC = () => {
   const handleArchitectureCompleted = (result: ArchitectureEvaluationResult, challenge: ArchitectureChallenge) => {
     const levelNum = activeLevel ? activeLevel.levelNumber : 5;
     const earnedBP = Math.max(50, result.totalScore);
-    const { profile, starsAwarded } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
+    const { profile, starsAwarded, goalJustReached } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
     setCurrentUser({ ...profile });
+
+    if (goalJustReached) {
+      playFanfare();
+      setShowGoalModal(true);
+    }
 
     setActiveScoreModal({
       mode: 'architecture',
@@ -109,6 +126,7 @@ export const App: React.FC = () => {
       saveUserProfile(updated);
       setCurrentUser(updated);
     }
+    setActiveLevel(null);
     setCurrentMode('map');
   };
 
@@ -138,6 +156,7 @@ export const App: React.FC = () => {
             onSelectLevel={handleSelectLevel}
             onOpenLeaderboard={() => setShowLeaderboard(true)}
             onOpenBlitz={() => setCurrentMode('blitz')}
+            onProfileUpdated={(updated) => setCurrentUser({ ...updated })}
           />
         )}
 
@@ -157,7 +176,7 @@ export const App: React.FC = () => {
         {/* View 3: 3-Minute Cognitive Blitz */}
         {currentMode === 'blitz' && (
           <QuickBlitzArena
-            onBack={() => setCurrentMode('map')}
+            onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
             onFinishBlitz={handleBlitzFinished}
           />
         )}
@@ -165,24 +184,30 @@ export const App: React.FC = () => {
         {/* View 4: Fermi Discipline */}
         {currentMode === 'fermi' && (
           <FermiArena
-            onBack={() => setCurrentMode('map')}
+            onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
             onCompleted={handleFermiCompleted}
+            challengeId={activeLevel?.challengeId}
+            levelNumber={activeLevel?.levelNumber}
           />
         )}
 
         {/* View 5: Lateral Discipline */}
         {currentMode === 'lateral' && (
           <LateralArena
-            onBack={() => setCurrentMode('map')}
+            onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
             onCompleted={handleLateralCompleted}
+            challengeId={activeLevel?.challengeId}
+            levelNumber={activeLevel?.levelNumber}
           />
         )}
 
         {/* View 6: Architecture Discipline */}
         {currentMode === 'architecture' && (
           <ArchitectureArena
-            onBack={() => setCurrentMode('map')}
+            onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
             onCompleted={handleArchitectureCompleted}
+            challengeId={activeLevel?.challengeId}
+            levelNumber={activeLevel?.levelNumber}
           />
         )}
       </main>
@@ -254,7 +279,7 @@ export const App: React.FC = () => {
           onClose={() => setShowSettings(false)}
           onResetCompleted={() => {
             if (currentUser) {
-              const reset = { ...currentUser, brainPoints: 100, unlockedLevel: 1, levelScores: {} };
+              const reset = { ...currentUser, brainPoints: 100, unlockedLevel: 1, todayWorkoutCount: 0, levelScores: {} };
               saveUserProfile(reset);
               setCurrentUser(reset);
             }
@@ -270,13 +295,64 @@ export const App: React.FC = () => {
           challengeTitle={activeScoreModal.title}
           onClose={() => {
             setActiveScoreModal(null);
+            setActiveLevel(null);
             setCurrentMode('map');
           }}
           onNextChallenge={() => {
             setActiveScoreModal(null);
+            setActiveLevel(null);
             setCurrentMode('map');
           }}
         />
+      )}
+
+      {/* 5-Drill Daily Workout Complete Accomplishment Modal */}
+      {showGoalModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border-4 border-amber-400 shadow-2xl space-y-6 text-center animate-scaleUp">
+            <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-amber-400 to-emerald-500 text-white text-4xl flex items-center justify-center shadow-xl animate-bounce">
+              🧠
+            </div>
+
+            <div className="space-y-2">
+              <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black uppercase tracking-wider">
+                Daily Goal Complete!
+              </span>
+              <h2 className="text-2xl font-black text-slate-900">
+                Cognitive Workout Finished!
+              </h2>
+              <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                You completed <strong>{DAILY_WORKOUT_GOAL} cognitive resistance drills</strong> today without delegating your thinking to an AI. Your mental modeling, order-of-magnitude intuition, and lateral deduction muscles were actively trained.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-around">
+              <div className="text-center">
+                <div className="text-xs text-slate-500 font-bold">Today's Drills</div>
+                <div className="text-lg font-black text-slate-900">{DAILY_WORKOUT_GOAL} / {DAILY_WORKOUT_GOAL}</div>
+              </div>
+              <div className="w-px h-8 bg-slate-200" />
+              <div className="text-center">
+                <div className="text-xs text-slate-500 font-bold">Daily Streak</div>
+                <div className="text-lg font-black text-orange-600 flex items-center justify-center gap-1">
+                  <Flame className="w-4 h-4 fill-orange-500" />
+                  <span>{currentUser?.streakCount || 1} Days</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => {
+                playTick();
+                setShowGoalModal(false);
+              }}
+              className="btn-game w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2"
+            >
+              <span>Keep Training or Explore Levels</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
       )}
 
     </div>

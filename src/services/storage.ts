@@ -12,6 +12,7 @@ export interface UserProfile {
   brainPoints: number;
   streakCount: number;
   lastPlayedDate: string; // YYYY-MM-DD
+  todayWorkoutCount: number; // Daily 5-drill workout counter
   unlockedLevel: number; // starts at 1
   levelScores: Record<number, LevelRecord>;
 }
@@ -50,12 +51,24 @@ function getYesterdayString(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+export const DAILY_WORKOUT_GOAL = 5;
+
 export function getUserProfile(): UserProfile | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as UserProfile;
+    const profile = JSON.parse(raw) as UserProfile;
+    
+    // Ensure daily reset for todayWorkoutCount
+    const today = getTodayString();
+    if (profile.lastPlayedDate !== today) {
+      profile.todayWorkoutCount = 0;
+    }
+    if (typeof profile.todayWorkoutCount !== 'number') {
+      profile.todayWorkoutCount = 0;
+    }
+    return profile;
   } catch {
     return null;
   }
@@ -73,6 +86,14 @@ export function saveUserProfile(profile: UserProfile): void {
   }
 }
 
+export function updateUserTopic(topic: string): UserProfile | null {
+  const profile = getUserProfile();
+  if (!profile) return null;
+  profile.preferredTopic = topic;
+  saveUserProfile(profile);
+  return profile;
+}
+
 /**
  * Updates player progress after completing a level
  */
@@ -80,7 +101,7 @@ export function recordLevelCompletion(
   levelNumber: number,
   score: number,
   earnedBP: number
-): { profile: UserProfile; starsAwarded: number; streakIncremented: boolean } {
+): { profile: UserProfile; starsAwarded: number; streakIncremented: boolean; goalJustReached: boolean } {
   let profile = getUserProfile();
   if (!profile) {
     profile = {
@@ -90,6 +111,7 @@ export function recordLevelCompletion(
       brainPoints: 100,
       streakCount: 1,
       lastPlayedDate: getTodayString(),
+      todayWorkoutCount: 0,
       unlockedLevel: 1,
       levelScores: {}
     };
@@ -119,23 +141,30 @@ export function recordLevelCompletion(
   // Add Brain Points
   profile.brainPoints += earnedBP;
 
-  // Streak logic
+  // Streak & Daily Workout logic
   const today = getTodayString();
   const yesterday = getYesterdayString();
   let streakIncremented = false;
 
+  const previousCount = profile.todayWorkoutCount || 0;
   if (profile.lastPlayedDate === yesterday) {
     profile.streakCount += 1;
     profile.lastPlayedDate = today;
+    profile.todayWorkoutCount = 1;
     streakIncremented = true;
   } else if (profile.lastPlayedDate !== today) {
     profile.streakCount = 1;
     profile.lastPlayedDate = today;
+    profile.todayWorkoutCount = 1;
     streakIncremented = true;
+  } else {
+    profile.todayWorkoutCount = previousCount + 1;
   }
 
+  const goalJustReached = profile.todayWorkoutCount === DAILY_WORKOUT_GOAL;
+
   saveUserProfile(profile);
-  return { profile, starsAwarded: bestStars, streakIncremented };
+  return { profile, starsAwarded: bestStars, streakIncremented, goalJustReached };
 }
 
 /**

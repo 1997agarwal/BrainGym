@@ -1,7 +1,8 @@
 export interface FermiChallenge {
   id: string;
   title: string;
-  category: 'Urban' | 'Aviation' | 'Tech' | 'Everyday' | 'Environment';
+  topic: 'tech' | 'space' | 'everyday' | 'riddles' | 'business';
+  category: string;
   difficulty: 'Warmup' | 'Standard' | 'Hardcore';
   prompt: string;
   context: string;
@@ -18,6 +19,7 @@ export interface FermiChallenge {
   magnitudeButtons: number[];
   hints: string[];
   funFact: string;
+  socraticLesson: string;
 }
 
 export interface LateralQuestionAnswer {
@@ -29,6 +31,7 @@ export interface LateralQuestionAnswer {
 export interface LateralChallenge {
   id: string;
   title: string;
+  topic: 'tech' | 'space' | 'everyday' | 'riddles' | 'business';
   difficulty: 'Warmup' | 'Standard' | 'Mind-Bender';
   scenario: string;
   solution: string;
@@ -36,6 +39,7 @@ export interface LateralChallenge {
   quickQuestions: string[];
   hints: string[];
   canonicalQuestions: LateralQuestionAnswer[];
+  socraticLesson: string;
 }
 
 export interface ArchitectureOption {
@@ -50,6 +54,7 @@ export interface ArchitectureOption {
 export interface ArchitectureChallenge {
   id: string;
   title: string;
+  topic: 'tech' | 'space' | 'everyday' | 'riddles' | 'business';
   difficulty: 'Senior' | 'Staff' | 'Principal';
   scenario: string;
   scaleAndConstraints: {
@@ -63,221 +68,207 @@ export interface ArchitectureChallenge {
   evaluationCriteria: string[];
   expertVerdict: string;
   antiPattern: string;
+  socraticLesson: string;
 }
 
+export interface GameLevel {
+  levelNumber: number;
+  worldNumber: 1 | 2 | 3;
+  worldName: string;
+  discipline: 'fermi' | 'lateral' | 'architecture';
+  challengeId: string;
+  title: string;
+  shortDesc: string;
+  difficultyBadge: 'Warmup' | 'Standard' | 'Hardcore' | 'Boss';
+  topic: 'tech' | 'space' | 'everyday' | 'riddles' | 'business';
+}
+
+// ----------------------------------------------------------------------
+// 1. FERMI CHALLENGES (Categorized)
+// ----------------------------------------------------------------------
 export const FERMI_CHALLENGES: FermiChallenge[] = [
+  // TECH & AI
   {
-    id: 'chicago-pianos',
-    title: 'The Chicago Piano Tuners',
-    category: 'Urban',
-    difficulty: 'Standard',
-    prompt: 'How many piano tuners are currently employed in the city of Chicago?',
-    context: 'The canonical Fermi problem posed by physicist Enrico Fermi at the University of Chicago. Use demographic estimates and tuning cycles.',
-    targetValue: 125,
-    unit: 'piano tuners',
-    displayTarget: '~100 - 150 piano tuners',
+    id: 'gpu-vram-llm',
+    title: '70B LLM VRAM Memory Footprint',
+    topic: 'tech',
+    category: 'Tech & AI',
+    difficulty: 'Warmup',
+    prompt: 'How many gigabytes of raw GPU VRAM are required just to load and serve an unquantized 70-billion parameter LLM in FP16 precision with 8,000 context window?',
+    context: 'Every AI engineer prompts models daily, but how many compute memory from first principles? Each parameter in 16-bit floating point consumes 2 bytes.',
+    targetValue: 160,
+    unit: 'GB VRAM',
+    displayTarget: '~140 GB weights + 20 GB KV cache = ~160 GB VRAM',
     quickChips: [
-      'Population: ~2.7M residents',
-      'Household size: ~2.5 people/home',
-      'Piano ownership density: ~2%',
-      'Tuning cycle: ~0.8 times per year',
-      'Tuner capacity: ~500 tunings / year'
+      'Model parameter count: 70 Billion',
+      'Precision: FP16 = 2 bytes per weight',
+      'Base model weights: 70B * 2 bytes = 140 GB',
+      'KV cache overhead: ~15 to 25 GB at 8k context',
+      'Safety headroom & CUDA context: ~10 GB'
     ],
-    magnitudeButtons: [10, 50, 100, 150, 500, 1000],
+    magnitudeButtons: [32, 80, 140, 160, 320],
     sampleDecomposition: [
       {
-        step: '1. Total Population',
-        assumption: 'Population of Chicago is approximately 2.7 million people.',
-        formula: 'P = 2,700,000',
-        estimatedValue: '2,700,000 people'
+        step: '1. Model Weight Storage',
+        assumption: '70 Billion parameters in FP16 precision (16 bits = 2 bytes/param).',
+        formula: '70,000,000,000 * 2 bytes ≈ 140 GB',
+        estimatedValue: '140 GB'
       },
       {
-        step: '2. Average Household Size',
-        assumption: 'Around 2.5 persons per household.',
-        formula: 'H = 2,700,000 / 2.5',
-        estimatedValue: '1,080,000 households'
+        step: '2. KV Cache for 8k Context',
+        assumption: 'Key-Value activation cache scales with layers, heads, and token length: ~20 GB.',
+        formula: '2 * n_layers * n_heads * d_head * context_len * bytes_per_elem',
+        estimatedValue: '~20 GB'
       },
       {
-        step: '3. Piano Ownership Density',
-        assumption: 'Roughly 2% of households and institutions own an active piano.',
-        formula: 'Pianos = 1,080,000 * 0.02',
-        estimatedValue: '21,600 pianos'
-      },
-      {
-        step: '4. Tuning Frequency',
-        assumption: 'A piano is tuned on average once every 12 to 18 months (~0.8 times/year).',
-        formula: 'Tunings/year = 21,600 * 0.8',
-        estimatedValue: '17,280 tunings / year'
-      },
-      {
-        step: '5. Tuner Workload Capacity',
-        assumption: 'A tuner tunes 2 pianos/day, works 5 days/week, 50 weeks/year = 500 tunings/tuner.',
-        formula: 'Tuners = 17,280 / 500',
-        estimatedValue: '~35 to 125 tuners (accounting for studios & conservatories)'
+        step: '3. Total GPU VRAM',
+        assumption: 'Total = Weights + Cache ≈ 160 GB (requires 2x 80GB A100/H100 GPUs minimum).',
+        formula: '140 GB + 20 GB',
+        estimatedValue: '~160 GB VRAM'
       }
     ],
     hints: [
-      'Think about households rather than individuals.',
-      'Estimate how many hours it takes to tune one upright piano (usually 1.5 - 2 hours plus transit).',
-      'Account for schools, music academies, and concert halls.'
+      'Remember: 16 bits = 2 bytes. 8 bits (INT8) = 1 byte.',
+      'Serving inference also requires storing Key-Value (KV) attention states for active context tokens.'
     ],
-    funFact: 'When Enrico Fermi tested his students with this challenge, their estimates landed consistently between 80 and 150. A check of the Chicago Yellow Pages at the time revealed exactly ~83 listed piano tuners.'
-  },
-  {
-    id: 'atlantic-aviation-fuel',
-    title: 'North Atlantic Jet Fuel Burn',
-    category: 'Aviation',
-    difficulty: 'Hardcore',
-    prompt: 'How many liters of jet fuel are burned daily by commercial aircraft crossing the North Atlantic Ocean?',
-    context: 'The North Atlantic Tracks (NAT) form one of the world\'s busiest oceanic flight corridors, connecting Europe and North America.',
-    targetValue: 47250000,
-    unit: 'liters / day',
-    displayTarget: '~45,000,000 to 50,000,000 liters / day',
-    quickChips: [
-      'Daily flights: ~1,500 wide-bodies',
-      'Avg flight duration: ~7 hours cruise',
-      'Fuel burn rate: ~4,500 L/hour',
-      'Total daily flight-hours: ~10,500 hrs'
-    ],
-    magnitudeButtons: [1000000, 10000000, 45000000, 100000000],
-    sampleDecomposition: [
-      {
-        step: '1. Daily Transatlantic Flights',
-        assumption: 'Major hubs (LHR, CDG, FRA to JFK, ORD, EWR, etc.) dispatch around 1,500 daily flights across the Atlantic.',
-        formula: 'F = 1,500 flights / day',
-        estimatedValue: '1,500 flights'
-      },
-      {
-        step: '2. Average Oceanic Segment Duration',
-        assumption: 'Average crossing flight time (cruise portion) is approximately 7 hours.',
-        formula: 'T = 7 hours / flight',
-        estimatedValue: '10,500 flight-hours'
-      },
-      {
-        step: '3. Fuel Burn Rate per Hour',
-        assumption: 'A twin-engine wide-body (A350, B777, B787) burns around 4,500 kg (~5,600 L) of Jet-A per hour.',
-        formula: 'Burn Rate = 4,500 L/hr',
-        estimatedValue: '4,500 liters / hour'
-      },
-      {
-        step: '4. Total Daily Oceanic Fuel',
-        assumption: 'Multiply total daily flight-hours by average fuel burn rate.',
-        formula: '1,500 flights * 7 hrs * 4,500 L/hr',
-        estimatedValue: '47,250,000 liters'
-      }
-    ],
-    hints: [
-      'Focus strictly on commercial passenger and cargo wide-bodies.',
-      'A transatlantic flight takes roughly 6 to 8 hours.',
-      'Jet fuel has a density of ~0.8 kg/L.'
-    ],
-    funFact: '47 million liters of Jet-A is equivalent to filling roughly 19 Olympic-sized swimming pools with fuel every single day just over the North Atlantic.'
-  },
-  {
-    id: 'golf-balls-boeing-747',
-    title: 'Golf Balls in a Boeing 747',
-    category: 'Tech',
-    difficulty: 'Standard',
-    prompt: 'How many regulation golf balls would fit inside the passenger cabin of an empty Boeing 747-400?',
-    context: 'A classic Google/McKinsey estimation problem testing dimensional analysis and spherical packing coefficients.',
-    targetValue: 14000000,
-    unit: 'golf balls',
-    displayTarget: '~12,000,000 to 15,000,000 golf balls',
-    quickChips: [
-      'Cabin volume: ~860 m³',
-      'Single ball volume: ~40.7 cm³',
-      'Kepler sphere packing: ~64% fill ratio',
-      'Usable volume: ~550 m³'
-    ],
-    magnitudeButtons: [500000, 1000000, 5000000, 14000000, 50000000],
-    sampleDecomposition: [
-      {
-        step: '1. Interior Cabin Volume',
-        assumption: '747 cabin length ~60m, width ~6m, height ~2.5m (elliptical cross-section).',
-        formula: 'V_cabin ≈ 60m * 6m * 2.4m ≈ 860 m³',
-        estimatedValue: '860 cubic meters'
-      },
-      {
-        step: '2. Volume of a Single Golf Ball',
-        assumption: 'Regulation diameter is 4.27 cm (radius ~2.13 cm).',
-        formula: 'V_ball = (4/3) * π * (2.13cm)³ ≈ 40.7 cm³ = 4.07 * 10^-5 m³',
-        estimatedValue: '40.7 cubic centimeters'
-      },
-      {
-        step: '3. Spherical Packing Fraction (Kepler Conjecture)',
-        assumption: 'Random close packing of spheres fills roughly 64% of volume (36% empty interstitial space).',
-        formula: 'Packing efficiency ≈ 0.64',
-        estimatedValue: '64% fill ratio'
-      },
-      {
-        step: '4. Usable Ball Calculation',
-        assumption: 'Total Balls = (860 m³ * 0.64) / (4.07 * 10^-5 m³)',
-        formula: '550.4 / 0.0000407',
-        estimatedValue: '~13,500,000 to 14,000,000 golf balls'
-      }
-    ],
-    hints: [
-      'Remember spheres do not stack perfectly; you must account for random close-packing density (~64%).',
-      'A 747 is about as long as two basketball courts and wide enough for 10 seats abreast.'
-    ],
-    funFact: 'If filled completely with golf balls, the airplane would weigh over 630 metric tons — far exceeding its maximum takeoff weight of 396 tons!'
+    funFact: 'This is why unquantized 70B models cannot run on consumer GPUs; you need at least two enterprise 80GB H100s or four 48GB A6000s just to fit the weights in memory!',
+    socraticLesson: 'The First-Principles Model Rule: GPU VRAM = (Parameters × Bytes per Precision) + KV Cache. When you use AI tools, this physical silicon constraint dictates latency and dollar costs.'
   },
   {
     id: 'ai-datacenter-water',
-    title: '100MW AI Data Center Water Consumption',
-    category: 'Environment',
+    title: '100MW AI Data Center Water Cooling',
+    topic: 'tech',
+    category: 'Tech & AI',
     difficulty: 'Hardcore',
-    prompt: 'How many liters of water are consumed weekly to cool a 100-megawatt generative AI data center?',
-    context: 'Data centers powering cutting-edge LLM training and inference clusters dissipate gigawatt-hours of heat via evaporative cooling towers.',
+    prompt: 'How many liters of cooling water are consumed weekly to cool a 100-megawatt generative AI data center?',
+    context: 'Clusters powering cutting-edge frontier models dissipate continuous megawatts of heat through industrial evaporative cooling towers.',
     targetValue: 30240000,
     unit: 'liters / week',
     displayTarget: '~25,000,000 to 35,000,000 liters / week',
     quickChips: [
       'Continuous power: 100,000 kW',
-      'Weekly hours: 168 hours',
+      'Weekly operating hours: 168 hours',
       'Total weekly energy: 16.8M kWh',
       'Evaporative WUE: ~1.8 L / kWh'
     ],
     magnitudeButtons: [1000000, 10000000, 30000000, 100000000],
     sampleDecomposition: [
       {
-        step: '1. Power Consumption per Hour',
-        assumption: '100 MW power load equals 100,000 kilowatt-hours (kWh) of continuous energy per hour.',
-        formula: 'P = 100,000 kWh / hour',
-        estimatedValue: '100,000 kWh/hr'
+        step: '1. Total Weekly Megawatt Hours',
+        assumption: '100 MW continuous load * 168 hours in a week = 16,800 MWh = 16,800,000 kWh.',
+        formula: '100,000 kW * 168 hrs',
+        estimatedValue: '16,800,000 kWh'
       },
       {
-        step: '2. Operating Hours in a Week',
-        assumption: '24 hours/day * 7 days/week = 168 hours.',
-        formula: 'H = 168 hours',
-        estimatedValue: '168 hours/week'
-      },
-      {
-        step: '3. Water Usage Effectiveness (WUE)',
-        assumption: 'Standard evaporative cooling consumes ~1.8 liters of water per kWh of energy consumed.',
-        formula: 'WUE = 1.8 L / kWh',
-        estimatedValue: '1.8 liters / kWh'
-      },
-      {
-        step: '4. Weekly Evaporation Volume',
-        assumption: '100,000 kW * 168 hours * 1.8 L/kWh',
-        formula: '16,800,000 kWh * 1.8 L/kWh',
-        estimatedValue: '30,240,000 liters / week'
+        step: '2. Water Usage Effectiveness (WUE)',
+        assumption: 'Standard evaporative cooling towers consume ~1.8 liters of water per kWh dissipated.',
+        formula: '16.8M kWh * 1.8 L/kWh',
+        estimatedValue: '30,240,000 liters'
       }
     ],
     hints: [
-      'Convert 100 MW into total kWh across an entire 168-hour week.',
-      'Data center evaporative cooling towers typically consume between 1.5 and 2.2 liters of water per kilowatt-hour.'
+      'Convert 100 MW to kWh across all 168 hours of the week.',
+      'Evaporative cooling uses roughly 1.5 to 2.2 liters of potable water per kWh.'
     ],
-    funFact: '30 million liters a week is roughly equivalent to the daily drinking water requirement of 15 million people.'
+    funFact: '30 million liters a week equals the daily drinking water requirement of 15 million human beings!',
+    socraticLesson: 'Thermodynamic Reality: Every prompt processed burns electricity that converts directly into heat. Silicon cooling is fundamentally a fluid dynamics and water problem.'
   },
+  {
+    id: 'fiber-optics-latency',
+    title: 'Global Fiber Round-Trip Speed of Light',
+    topic: 'tech',
+    category: 'Tech & AI',
+    difficulty: 'Standard',
+    prompt: 'What is the theoretical minimum round-trip physical latency (in milliseconds) for a packet sent through submarine glass fiber cables between Tokyo and London (~10,000 km)?',
+    context: 'The speed of light in vacuum is ~300,000 km/s, but glass optical fiber has a refractive index of ~1.5 (slowing light down to ~200,000 km/s).',
+    targetValue: 100,
+    unit: 'milliseconds',
+    displayTarget: '~100 ms minimum physical speed-of-light propagation round-trip',
+    quickChips: [
+      'One-way straight-line distance: ~10,000 km',
+      'Round-trip optical distance: ~20,000 km',
+      'Speed of light in glass: ~200,000 km/s',
+      'Switching & amplifier delay: ~15 ms'
+    ],
+    magnitudeButtons: [20, 50, 100, 200, 500],
+    sampleDecomposition: [
+      {
+        step: '1. Light Speed in Silica Glass Fiber',
+        assumption: 'Refractive index of glass n ≈ 1.47. Light travels at c/n ≈ 300,000 / 1.47 ≈ 204,000 km/s.',
+        formula: 'Speed = 204,000 km/s',
+        estimatedValue: '~200,000 km/s'
+      },
+      {
+        step: '2. Round-Trip Distance',
+        assumption: 'Tokyo to London one-way route is ~10,000 km; round-trip is 20,000 km.',
+        formula: 'D = 20,000 km',
+        estimatedValue: '20,000 km'
+      },
+      {
+        step: '3. Propagation Time',
+        assumption: 'Time = 20,000 km / 200,000 km/s = 0.100 seconds = 100 ms.',
+        formula: '20,000 / 200,000 * 1000',
+        estimatedValue: '100 milliseconds'
+      }
+    ],
+    hints: [
+      'Light travels slower in glass fiber than in vacuum (by a factor of ~1.5).',
+      'Remember to calculate round-trip (there and back).'
+    ],
+    funFact: 'No software optimization or AI can ever beat the speed of light in glass. 100ms is the unyielding physical lower bound between Tokyo and London!',
+    socraticLesson: 'Special Relativity in Computing: Network latency is constrained by physics. Even with perfect zero-overhead code, physical propagation across Earth cannot be bypassed.'
+  },
+
+  // SCI-FI & SPACE
+  {
+    id: 'jwst-data-beam',
+    title: 'James Webb Space Telescope Daily Data',
+    topic: 'space',
+    category: 'Sci-Fi & Space',
+    difficulty: 'Standard',
+    prompt: 'How many gigabytes of raw science and calibration data does the James Webb Space Telescope beam down to Earth daily from the L2 Lagrange point (1.5 million km away)?',
+    context: 'JWST operates continuously at near-absolute-zero temperatures, transmitting infrared imagery to NASA\'s Deep Space Network.',
+    targetValue: 60,
+    unit: 'GB / day',
+    displayTarget: '~55 to 65 GB per day',
+    quickChips: [
+      'Solid-state recorder capacity: 68 GB',
+      'Daily DSN contact windows: Two 4-hour passes',
+      'Ka-band downlink rate: ~28 Mbps',
+      'Raw scientific detectors: 4 instruments'
+    ],
+    magnitudeButtons: [10, 30, 60, 200, 1000],
+    sampleDecomposition: [
+      {
+        step: '1. Onboard SSD Storage Buffer',
+        assumption: 'JWST uses a radiation-hardened 68 GB solid-state recorder (SSR).',
+        formula: 'SSR = 68 GB',
+        estimatedValue: '68 GB max buffer'
+      },
+      {
+        step: '2. Daily Downlink Window',
+        assumption: 'NASA contacts JWST in two 4-hour contact sessions daily over high-frequency Ka-band at 28 Mbps.',
+        formula: '28 Mbps * 8 hrs * 3600s / 8 ≈ 60.4 GB',
+        estimatedValue: '~60 GB / day'
+      }
+    ],
+    hints: [
+      'Deep space solid-state memory must be radiation-hardened, making it much smaller than consumer SSDs.',
+      'Transmission occurs during scheduled Deep Space Network antenna contact passes.'
+    ],
+    funFact: 'Despite taking the most magnificent images of the ancient universe, JWST generates only ~60GB a day—small enough to fit on a cheap USB flash drive!',
+    socraticLesson: 'Space Engineering Tradeoff: High-resolution detectors are constrained by radio bandwidth across 1.5 million kilometers of vacuum.'
+  },
+
+  // URBAN & EVERYDAY
   {
     id: 'tokyo-morning-coffee',
     title: 'Tokyo Monday Morning Coffee Rush',
-    category: 'Everyday',
+    topic: 'everyday',
+    category: 'Urban & Everyday',
     difficulty: 'Warmup',
     prompt: 'How many cups of coffee are consumed in Greater Tokyo between 6:00 AM and 10:00 AM on a Monday?',
-    context: 'Greater Tokyo is the most populous metropolitan area on Earth, with an enormous commuter population relying on canned coffee vending machines, convenience stores, and kissatens.',
+    context: 'Greater Tokyo is the most populous metropolitan area on Earth, with 37 million residents and millions of daily commuters.',
     targetValue: 18000000,
     unit: 'cups of coffee',
     displayTarget: '~15,000,000 to 20,000,000 cups',
@@ -297,35 +288,211 @@ export const FERMI_CHALLENGES: FermiChallenge[] = [
       },
       {
         step: '2. Working-Age Demographic',
-        assumption: 'Roughly 60% are working age / active students (ages 18 to 65).',
+        assumption: 'Roughly 60% are working age / active commuters.',
         formula: 'Active = 37.4M * 0.60',
-        estimatedValue: '22,440,000 active commuters'
+        estimatedValue: '22,440,000 commuters'
       },
       {
-        step: '3. Coffee Consumption Rate',
-        assumption: 'Japan is the 4th largest coffee importer; ~70% of morning commuters drink coffee (canned Boss/Georgia, 7-Eleven, Starbucks, or home brew).',
-        formula: 'Drinkers = 22.44M * 0.70',
+        step: '3. Coffee Drinkers',
+        assumption: '~70% drink coffee in morning.',
+        formula: '22.44M * 0.70',
         estimatedValue: '15,700,000 drinkers'
       },
       {
-        step: '4. Cups per Person in Rush Hours',
-        assumption: 'Heavy coffee consumers drink ~1.15 cups on average between 6 AM and 10 AM.',
-        formula: 'Cups = 15.7M * 1.15',
+        step: '4. Cups in Rush Hours',
+        assumption: '15.7M * 1.15 cups ≈ 18,000,000 cups.',
+        formula: '15.7M * 1.15',
         estimatedValue: '~18,000,000 cups'
       }
     ],
-    hints: [
-      'Consider the total Tokyo metropolitan population (~37 million).',
-      'Remember Japan\'s ubiquitous automated vending machines (over 2 million in the country selling hot canned coffee).'
+    hints: ['Consider working commuters and Japan\'s ubiquitous hot beverage vending machines.'],
+    funFact: 'Tokyo alone has over 500,000 automated beverage vending machines dispensing warm canned coffee 24/7.',
+    socraticLesson: 'Base Rate Decomposition: When estimating massive human phenomena, multiply Base Population × Eligible Ratio × Activity Frequency.'
+  },
+  {
+    id: 'chicago-pianos',
+    title: 'The Chicago Piano Tuners',
+    topic: 'everyday',
+    category: 'Urban & Everyday',
+    difficulty: 'Standard',
+    prompt: 'How many piano tuners are currently employed in the city of Chicago?',
+    context: 'The canonical Fermi problem posed by physicist Enrico Fermi at the University of Chicago.',
+    targetValue: 125,
+    unit: 'piano tuners',
+    displayTarget: '~100 - 150 piano tuners',
+    quickChips: [
+      'Population: ~2.7M residents',
+      'Household size: ~2.5 people/home',
+      'Piano ownership density: ~2%',
+      'Tuning cycle: ~0.8 times per year',
+      'Tuner capacity: ~500 tunings / year'
     ],
-    funFact: 'Japan has one of the highest densities of beverage vending machines in the world (1 for every 30 people), dispensing hundreds of thousands of warm canned coffees every single hour during peak commute.'
+    magnitudeButtons: [10, 50, 100, 150, 500, 1000],
+    sampleDecomposition: [
+      {
+        step: '1. Population & Homes',
+        assumption: '2.7M people / 2.5 per household = ~1,080,000 homes.',
+        formula: '2.7M / 2.5',
+        estimatedValue: '1.08M homes'
+      },
+      {
+        step: '2. Pianos in City',
+        assumption: '2% own a piano = 21,600 pianos.',
+        formula: '1.08M * 0.02',
+        estimatedValue: '21,600 pianos'
+      },
+      {
+        step: '3. Tunings per Year',
+        assumption: 'Tuned once every ~15 months = ~17,280 tunings/yr.',
+        formula: '21,600 * 0.8',
+        estimatedValue: '17,280 tunings'
+      },
+      {
+        step: '4. Tuners Needed',
+        assumption: '1 tuner does 500 pianos/yr = ~35-125 tuners.',
+        formula: '17,280 / 500',
+        estimatedValue: '~100-125 tuners'
+      }
+    ],
+    hints: ['Think in households rather than individuals.'],
+    funFact: 'When Fermi tested his students, their estimate matched the exact number listed in the Chicago Yellow Pages (~83)!',
+    socraticLesson: 'The Law of Offsetting Errors: In multi-step Fermi estimations, errors of slight overestimation in one factor naturally cancel out slight underestimations in another.'
+  },
+
+  // BUSINESS & STRATEGY
+  {
+    id: 'startup-burn-rate',
+    title: 'Series-A AI Startup Cloud Compute Burn',
+    topic: 'business',
+    category: 'Business & Strategy',
+    difficulty: 'Standard',
+    prompt: 'How much money does a 30-person Series-A AI startup spend monthly on GPU cloud compute to support 250,000 daily active chat users?',
+    context: 'In the GenAI era, cloud compute has replaced headcount as the #1 operational expenditure for AI products.',
+    targetValue: 120000,
+    unit: 'dollars / month',
+    displayTarget: '~$100,000 to $140,000 / month',
+    quickChips: [
+      '250k DAU sending ~12 queries/day = 3M queries/day',
+      'Average tokens per query: ~800 tokens',
+      'Total daily tokens: ~2.4 Billion tokens',
+      'Blended token cost: ~$1.60 per Million tokens',
+      'Monthly token bill: 2.4B * 30 days * $1.60/M ≈ $115,000'
+    ],
+    magnitudeButtons: [10000, 50000, 120000, 500000, 2000000],
+    sampleDecomposition: [
+      {
+        step: '1. Daily Query Volume',
+        assumption: '250,000 DAU * 10 queries/day = 2,500,000 daily queries.',
+        formula: '250k * 10',
+        estimatedValue: '2.5M queries'
+      },
+      {
+        step: '2. Monthly Token Volume',
+        assumption: '2.5M queries * 800 tokens * 30 days = 60 Billion tokens/month.',
+        formula: '2.5M * 800 * 30',
+        estimatedValue: '60B tokens'
+      },
+      {
+        step: '3. Total Monthly Compute Bill',
+        assumption: 'Blended cost for fine-tuned open weights: ~$2 per million tokens = ~$120,000/mo.',
+        formula: '60B / 1M * $2.00',
+        estimatedValue: '$120,000 / month'
+      }
+    ],
+    hints: ['Calculate total tokens processed per day, then multiply across 30 days.'],
+    funFact: 'Many Y Combinator AI startups spend over 65% of their total venture capital funding strictly on cloud GPU invoices!',
+    socraticLesson: 'Unit Economics Discipline: A startup with 250,000 free users can go bankrupt in 90 days if inference cost per user exceeds lifetime subscription revenue.'
   }
 ];
 
+// ----------------------------------------------------------------------
+// 2. LATERAL CHALLENGES (Categorized)
+// ----------------------------------------------------------------------
 export const LATERAL_CHALLENGES: LateralChallenge[] = [
+  // TECH & AI
+  {
+    id: 'clock-rollback-deadlock',
+    title: 'The Ghost in the Deadlock',
+    topic: 'tech',
+    difficulty: 'Standard',
+    scenario: 'A distributed database cluster operated flawlessly for six months at 20,000 queries per second. At exactly 2:00 AM on a quiet Sunday with near-zero user traffic, every node in the cluster froze simultaneously in a deadlock with 0% CPU utilization. What happened?',
+    solution: 'Daylight Saving Time ended at 2:00 AM, causing the system clock to roll backward to 1:00 AM. Transactions with timestamps in the "future" blocked all new incoming transactions, causing a cluster-wide logical freeze while waiting for real time to catch up.',
+    coreInsight: 'Daylight Saving Time rolled the server system clocks backward by one hour, causing timestamp-ordered distributed locks to block.',
+    quickQuestions: [
+      '⏰ Did the local system clocks roll backward?',
+      '❄️ Was Daylight Saving Time (DST) the cause?',
+      '👾 Was this caused by a software virus or hacker?',
+      '🔌 Did a physical hardware power failure occur?',
+      '📊 Did sudden traffic spike overload the servers?'
+    ],
+    hints: [
+      'Notice the exact time (2:00 AM on Sunday) and why that specific moment is globally unique in calendar systems.',
+      'The servers were waiting for something to catch up.',
+      'Physical wall-clock time was altered.'
+    ],
+    canonicalQuestions: [
+      { keywords: ['clock', 'time', 'daylight', 'dst', 'rollback'], answer: 'YES', explanation: 'Daylight Saving Time rolled the system clocks back by 1 hour.' },
+      { keywords: ['hack', 'cyber', 'virus', 'ddos'], answer: 'NO', explanation: 'No cyber attack or malware was involved.' },
+      { keywords: ['power', 'electricity', 'cable'], answer: 'NO', explanation: 'Hardware and power infrastructure were 100% operational.' }
+    ],
+    socraticLesson: 'Monotonic Clocks over Wall Clocks: In distributed systems, never use wall-clock time (`gettimeofday`) for locks or ordering. Always use monotonic clocks (`clock_gettime(CLOCK_MONOTONIC)`) to prevent time-travel deadlocks.'
+  },
+  {
+    id: 'zero-byte-leak',
+    title: 'The 0-Byte Payload Crash',
+    topic: 'tech',
+    difficulty: 'Warmup',
+    scenario: 'A high-performance web service handled gigabytes of user uploads with zero memory issues. Yet, whenever an automated monitoring bot sent an empty 0-byte health check ping, the server leaked memory and eventually crashed with an Out-of-Memory (OOM) error. Why?',
+    solution: 'The socket reading loop pre-allocated a 64KB buffer chunk whenever a client connected. When receiving 0 bytes (EOF), the connection closed immediately, but the cleanup handler only deallocated buffers if at least 1 byte was read, leaking 64KB on every single empty ping.',
+    coreInsight: 'Pre-allocated socket read buffers were never freed on 0-byte EOF disconnects because cleanup was tied to packet processing.',
+    quickQuestions: [
+      '💾 Was memory pre-allocated before receiving the packet?',
+      '🚪 Did the 0-byte ping trigger an immediate socket close without cleanup?',
+      '🦠 Did the monitoring bot send a malicious payload?',
+      '🌐 Was network bandwidth overwhelmed?'
+    ],
+    hints: [
+      'Consider what happens inside low-level network socket read loops when EOF (0 bytes) is received.',
+      'The allocation happened before checking if any data was present.'
+    ],
+    canonicalQuestions: [
+      { keywords: ['buffer', 'allocate', 'cleanup', 'eof', 'socket'], answer: 'YES', explanation: 'The socket buffer was allocated but never freed when 0 bytes were read.' },
+      { keywords: ['malware', 'hack', 'exploit'], answer: 'NO', explanation: 'It was a standard harmless health check ping.' }
+    ],
+    socraticLesson: 'RAII & Resource Cleanup: Always ensure resource cleanup handlers execute on all error and edge branches (especially EOF and 0-byte inputs), not just happy paths.'
+  },
+
+  // SCI-FI & SPACE
+  {
+    id: 'silent-spacesuit',
+    title: 'The Silent Spacesuit',
+    topic: 'space',
+    difficulty: 'Standard',
+    scenario: 'An astronaut embarked on a spacewalk outside the orbital station. His suit had full oxygen pressure, the valves were functional, and there were no tears or punctures. Within two minutes, he began gasping and collapsed into unconsciousness. How?',
+    solution: 'The chemical lithium hydroxide (LiOH) carbon dioxide scrubber canister was missing or installed backwards. While oxygen flowed into the helmet, his own exhaled carbon dioxide was never filtered, causing rapid CO2 poisoning (hypercapnia) from re-breathing his own breath.',
+    coreInsight: 'The CO2 scrubber was inactive, so he suffocated on his own exhaled carbon dioxide despite having plenty of oxygen.',
+    quickQuestions: [
+      '💨 Did his own exhaled carbon dioxide poison him?',
+      '🧪 Was the CO2 chemical scrubber malfunctioning or missing?',
+      '🩸 Was he poisoned by an external chemical contaminant?',
+      '🥶 Did extreme space freezing temperatures cause it?'
+    ],
+    hints: [
+      'Humans don\'t just need oxygen to survive; we also must remove what we exhale.',
+      'Think about what happens in a closed-loop breathing circuit.'
+    ],
+    canonicalQuestions: [
+      { keywords: ['carbon dioxide', 'co2', 'scrubber', 'exhale', 'breath'], answer: 'YES', explanation: 'His own exhaled CO2 accumulated because the scrubber was inactive.' },
+      { keywords: ['leak', 'puncture', 'hole'], answer: 'NO', explanation: 'The suit was airtight with zero leaks.' }
+    ],
+    socraticLesson: 'Closed-Loop Systems Thinking: In life support and server queues alike, an accumulation of toxic byproduct (exhaust / unhandled exceptions) is just as deadly as running out of primary inputs.'
+  },
+
+  // MIND MYSTERIES & RIDDLES
   {
     id: 'desert-package',
     title: 'The Desert Package',
+    topic: 'riddles',
     difficulty: 'Standard',
     scenario: 'A man is found dead lying facedown in the middle of a vast desert clutching an unopened package. There are no tire tracks, footprints, or other humans within 50 miles. How did he die?',
     solution: 'The man jumped from an airplane whose engines failed. The unopened package in his hands was his parachute, which failed to deploy, leading to a fatal impact.',
@@ -334,428 +501,196 @@ export const LATERAL_CHALLENGES: LateralChallenge[] = [
       '✈️ Did he jump or fall from an aircraft in the sky?',
       '🪂 Was the unopened package in his hands a parachute?',
       '☠️ Was he the victim of a homicide or poisoning?',
-      '🏜️ Did he walk across the desert ground while alive?',
-      '☀️ Did extreme heat or thirst cause his death?'
+      '🏜️ Did he walk across the desert ground while alive?'
     ],
     hints: [
       'Pay attention to how he arrived in the middle of the desert with zero ground tracks.',
-      'The package in his hands was intended to save his life.',
-      'He was in the air immediately prior to landing in the desert.'
+      'The package in his hands was intended to save his life.'
     ],
     canonicalQuestions: [
-      {
-        keywords: ['plane', 'airplane', 'aircraft', 'fall', 'flying', 'sky', 'jump'],
-        answer: 'YES',
-        explanation: 'He fell from an aircraft high above.'
-      },
-      {
-        keywords: ['parachute', 'chute', 'pack'],
-        answer: 'YES',
-        explanation: 'The package was indeed a parachute pack that failed to open.'
-      },
-      {
-        keywords: ['murder', 'murdered', 'killed by someone', 'shot', 'poison'],
-        answer: 'NO',
-        explanation: 'It was not a deliberate homicide or poisoning.'
-      },
-      {
-        keywords: ['footprints', 'tracks', 'walked', 'vehicle', 'car'],
-        answer: 'NO',
-        explanation: 'He never walked onto the desert floor alive.'
-      },
-      {
-        keywords: ['weather', 'heat', 'dehydration', 'thirst', 'sun'],
-        answer: 'IRRELEVANT',
-        explanation: 'The desert climate had nothing to do with his immediate cause of death.'
-      }
-    ]
-  },
-  {
-    id: 'lighthouse-tragedy',
-    title: 'The Midnight Switch',
-    difficulty: 'Standard',
-    scenario: 'A man living alone woke up in the middle of the night, walked to the hallway, turned off a switch, and peacefully went back to sleep. The next morning, news headlines reported that hundreds of people had died. The man wept with horror and guilt. What happened?',
-    solution: 'The man was a lighthouse keeper. Half-asleep, he mistakenly flipped the main beacon switch off. In the pitch darkness, a large passenger ship struck the jagged offshore reef and sank.',
-    coreInsight: 'He was a lighthouse keeper who inadvertently switched off the navigational beacon.',
-    quickQuestions: [
-      '🗼 Was the man employed as a lighthouse keeper?',
-      '🚢 Did an ocean ship crash into rocks because of the darkness?',
-      '⚡ Did turning off the switch cut off power to a hospital?',
-      '💣 Was this an intentional act of terror or sabotage?',
-      '🌧️ Did bad stormy weather play a role?'
+      { keywords: ['plane', 'airplane', 'aircraft', 'fall', 'sky'], answer: 'YES', explanation: 'He fell from an aircraft high above.' },
+      { keywords: ['parachute', 'chute', 'pack'], answer: 'YES', explanation: 'The package was a parachute that failed to open.' }
     ],
-    hints: [
-      'Consider the man\'s unique profession and where he lived.',
-      'The switch controlled a vital signal.',
-      'The victims were not in the house or anywhere nearby on land.'
-    ],
-    canonicalQuestions: [
-      {
-        keywords: ['lighthouse', 'keeper', 'beacon', 'maritime', 'harbor'],
-        answer: 'YES',
-        explanation: 'He was a lighthouse keeper and turned off the beacon.'
-      },
-      {
-        keywords: ['ship', 'boat', 'ocean', 'sea', 'sail', 'crash', 'reef', 'water'],
-        answer: 'YES',
-        explanation: 'A ship crashed in the dark because of the extinguished beacon.'
-      },
-      {
-        keywords: ['electricity', 'grid', 'city', 'hospital', 'life support'],
-        answer: 'NO',
-        explanation: 'He did not cut power to a city or medical facility.'
-      },
-      {
-        keywords: ['weapon', 'bomb', 'explosion', 'sabotage', 'terrorist'],
-        answer: 'NO',
-        explanation: 'It was a tragic accident with no malicious intent.'
-      },
-      {
-        keywords: ['storm', 'weather', 'rain', 'wind'],
-        answer: 'IRRELEVANT',
-        explanation: 'While bad weather worsens visibility, turning off the light is the sole catalyst.'
-      }
-    ]
+    socraticLesson: 'Boundary Assumption Shattering: When ground evidence contradicts reality, look in three dimensions (above and below).'
   },
   {
     id: 'penthouse-elevator',
     title: 'The 10-Floor Walk',
+    topic: 'riddles',
     difficulty: 'Warmup',
-    scenario: 'A man lives on the 30th floor of a luxury high-rise. Every morning, he takes the elevator all the way down to the ground floor and walks to work. In the evening, if it is a sunny day or if he is alone, he takes the elevator to the 20th floor and walks up the stairs the rest of the 10 flights. If it is raining or someone else is in the elevator, he rides all the way to the 30th floor. Why?',
-    solution: 'The man is a person with dwarfism (of short stature). He can only physically reach up to the button for the 20th floor. On rainy days, he uses his umbrella to push the button for the 30th floor. When someone else is in the elevator, he asks them to press 30 for him.',
-    coreInsight: 'His physical height prevents him from reaching higher elevator buttons unless he has an umbrella or an elevator companion.',
+    scenario: 'A man lives on the 30th floor of a luxury high-rise. Every morning, he takes the elevator all the way down. In the evening, on sunny days he takes the elevator to the 20th floor and walks the remaining 10 flights. On rainy days, he rides directly to the 30th floor. Why?',
+    solution: 'The man is of short physical stature (dwarfism). He can only physically reach up to the button for the 20th floor. On rainy days, he uses his umbrella to push the 30th-floor button.',
+    coreInsight: 'His physical height prevents him from reaching higher elevator buttons unless he has an umbrella.',
     quickQuestions: [
       '📏 Is the man of short physical stature (dwarfism)?',
       '☂️ Does an umbrella allow him to physically reach the 30th-floor button?',
-      '👥 Does he ask other passengers in the elevator for help?',
-      '🏃 Does he walk the 10 flights of stairs for cardiovascular exercise?',
-      '👻 Is the elevator mechanically malfunctioning or haunted?'
+      '👥 Does he ask other passengers for help when present?'
     ],
     hints: [
-      'He doesn\'t walk 10 flights of stairs for exercise.',
       'Notice the difference between a rainy day (carrying an umbrella) vs a sunny day.',
-      'Notice why another passenger being present changes the outcome.'
+      'He does not walk 10 flights for exercise.'
     ],
     canonicalQuestions: [
-      {
-        keywords: ['height', 'short', 'dwarf', 'reach', 'tall', 'child', 'stature'],
-        answer: 'YES',
-        explanation: 'He is not tall enough to reach the button for the 30th floor.'
-      },
-      {
-        keywords: ['umbrella', 'stick', 'rain'],
-        answer: 'YES',
-        explanation: 'On rainy days, his umbrella extends his reach to the button.'
-      },
-      {
-        keywords: ['other person', 'passenger', 'ask', 'help'],
-        answer: 'YES',
-        explanation: 'He asks other passengers to push the 30th-floor button for him.'
-      },
-      {
-        keywords: ['exercise', 'fitness', 'cardio', 'health'],
-        answer: 'NO',
-        explanation: 'He would prefer to ride all the way up if he could reach it.'
-      },
-      {
-        keywords: ['phobia', 'fear', 'ghost', 'haunted', 'broken'],
-        answer: 'NO',
-        explanation: 'The elevator is in perfect mechanical order and he has no phobias.'
-      }
-    ]
-  },
-  {
-    id: 'mountain-cabin',
-    title: 'The Silent Mountain Cabin',
-    difficulty: 'Mind-Bender',
-    scenario: 'Deep in the snowy wilderness on a jagged mountain peak sits a cabin. Inside the cabin, thirty people are found dead. There are no signs of a struggle, no blood, no poisons, no weapons, no fire, and no contagious disease. How did they all die?',
-    solution: 'It was a plane crash. The "cabin" is the passenger cabin of a commercial airliner that crashed into the mountain during a blizzard.',
-    coreInsight: 'The word "cabin" referred to an airplane cabin, not a wooden log cabin.',
-    quickQuestions: [
-      '✈️ Was the cabin actually the passenger cabin of a crashed airliner?',
-      '💥 Did all 30 victims die upon high-speed physical impact?',
-      '🪵 Was this a wooden residential log cabin in the woods?',
-      '🥶 Did they freeze to death or suffocate from carbon monoxide?',
-      '☠️ Did they enter into a deliberate suicide pact?'
+      { keywords: ['height', 'short', 'dwarf', 'reach'], answer: 'YES', explanation: 'He cannot reach the button for the 30th floor.' },
+      { keywords: ['umbrella', 'stick', 'rain'], answer: 'YES', explanation: 'His umbrella extends his physical reach.' }
     ],
-    hints: [
-      'Challenge your assumption about what kind of "cabin" this is.',
-      'All thirty people died at the exact same split-second.',
-      'How does a cabin end up on a jagged, inaccessible mountain peak?'
-    ],
-    canonicalQuestions: [
-      {
-        keywords: ['plane', 'airplane', 'aircraft', 'crash', 'aviation', 'flight'],
-        answer: 'YES',
-        explanation: 'It was an airplane cabin that crashed into the mountain.'
-      },
-      {
-        keywords: ['impact', 'blunt force', 'collision'],
-        answer: 'YES',
-        explanation: 'They died on impact from the high-speed aviation collision.'
-      },
-      {
-        keywords: ['wood', 'log cabin', 'house', 'building', 'structure'],
-        answer: 'NO',
-        explanation: 'It was not a stationary wooden building or lodge.'
-      },
-      {
-        keywords: ['carbon monoxide', 'freeze', 'cold', 'hypothermia', 'suffocation', 'oxygen'],
-        answer: 'NO',
-        explanation: 'They did not suffocate or freeze to death.'
-      },
-      {
-        keywords: ['suicide', 'cult', 'murder', 'crime'],
-        answer: 'NO',
-        explanation: 'There was no crime or suicide pact.'
-      }
-    ]
+    socraticLesson: 'Physical Constraint Mapping: The simplest human physical constraints often explain seemingly illogical behavioral patterns.'
   },
+
+  // BUSINESS & STRATEGY
   {
-    id: 'two-iced-teas',
-    title: 'The Poisoned Iced Teas',
+    id: 'free-product-pricing',
+    title: 'The Profitable Free Store',
+    topic: 'business',
     difficulty: 'Standard',
-    scenario: 'Two colleagues visit a restaurant on a scorching summer afternoon and both order identical glasses of iced tea. Person A is parched and downs three glasses in under ninety seconds. Person B sips her single glass leisurely over forty-five minutes. Person B suddenly collapses and dies from lethal poison. Person A suffers no symptoms whatsoever. How?',
-    solution: 'The poison was frozen inside the ice cubes. Person A drank so fast that the ice cubes did not have time to melt and release the toxin into the liquid. Person B let her ice melt over 45 minutes, releasing the lethal dose into her drink.',
-    coreInsight: 'The poison was encased in the ice cubes, which only dissolved over time.',
+    scenario: 'An entrepreneur opened an electronics store where every product on the shelves was given away completely free. There were no hidden fees, no subscriptions, and no customer advertising. Yet, the business was extraordinarily profitable in its first quarter. How?',
+    solution: 'It was an electronics recycling and precious metal reclamation business. Customers brought in their old devices for "free disposal", and the entrepreneur extracted gold, copper, and rare-earth metals from the circuit boards, selling them to smelters at high profit.',
+    coreInsight: 'The free products given away were obsolete donor hardware; the real revenue came from extracting precious metals from customer disposal.',
     quickQuestions: [
-      '🧊 Was the poison frozen solid inside the ice cubes?',
-      '⚡ Did Person A drink so fast that the ice cubes never melted?',
-      '🍷 Was the poison applied to the lip of Person B\'s glass?',
-      '💉 Did Person A have an existing biological immunity or antidote?',
-      '🍋 Was the poison in the lemon garnish or sugar?'
+      '♻️ Was the primary business extracting precious metals from recycled electronics?',
+      '💰 Did revenue come from third-party recyclers or smelters rather than customers?',
+      '🕵️ Was this a financial fraud or money laundering front?'
     ],
-    hints: [
-      'Focus on the physical state of the beverage components over time.',
-      'Both drinks came from the exact same pitcher.',
-      'Temperature and the passage of time altered the drink\'s chemistry.'
-    ],
+    hints: ['Who is the real customer? If the consumer is not paying, what value is being acquired?'],
     canonicalQuestions: [
-      {
-        keywords: ['ice', 'ice cubes', 'melt', 'melted', 'freeze', 'frozen'],
-        answer: 'YES',
-        explanation: 'The poison was trapped inside the ice cubes and only released as they melted.'
-      },
-      {
-        keywords: ['glass', 'straw', 'cup', 'rim'],
-        answer: 'NO',
-        explanation: 'The poison was not on the rim or the straw.'
-      },
-      {
-        keywords: ['tolerance', 'immune', 'antidote', 'weight'],
-        answer: 'NO',
-        explanation: 'Person A had no immunity or tolerance to the poison.'
-      },
-      {
-        keywords: ['sugar', 'lemon', 'sweetener', 'napkin'],
-        answer: 'IRRELEVANT',
-        explanation: 'Condiments and side items were untouched and non-toxic.'
-      }
-    ]
+      { keywords: ['recycle', 'gold', 'metal', 'scrap', 'component'], answer: 'YES', explanation: 'Profit came from extracting precious metals from recycled boards.' }
+    ],
+    socraticLesson: 'Two-Sided Marketplace Dynamics: When a product is free, look at the supply chain. Acquiring raw inventory at zero cost unlocks massive downstream margins.'
   }
 ];
 
+// ----------------------------------------------------------------------
+// 3. ARCHITECTURE SHOWDOWNS (Categorized)
+// ----------------------------------------------------------------------
 export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
+  // TECH & AI
   {
-    id: 'ride-hailing-3g',
-    title: 'Intermittent 3G Fleet Telemetry: REST vs GraphQL vs WebSockets vs MQTT',
+    id: 'cache-stampede-social',
+    title: 'Viral Breaking News: Cache Stampede Guard',
+    topic: 'tech',
     difficulty: 'Senior',
-    scenario: 'You are the Principal Architect for a high-growth ride-hailing and delivery platform expanding across emerging markets in Southeast Asia and Latin America. You must design the bidirectional driver telemetry and dispatch signaling engine.',
+    scenario: 'A major news event causes 500,000 requests per second to hit your caching layer for a single breaking news article. The Redis cache key expires. How do you prevent half a million concurrent requests from hammering your database and crashing the site?',
     scaleAndConstraints: {
-      scale: '50,000 concurrent drivers pinging GPS and status updates every 3 seconds.',
-      network: 'Severe packet loss (up to 25%), frequent cell tower handoffs, and intermittent 3G / 2G roaming.',
+      scale: '500,000 requests per second targeting a single database record.',
+      network: 'Multi-AZ Redis cluster with 5ms round-trip latency.',
       constraints: [
-        'End-to-end latency for dispatch offers must remain < 800ms when connected.',
-        'Battery drain and cellular data packet overhead must be minimized (drivers pay for their own mobile data plans).',
-        'System must gracefully buffer offline telemetry on-device and drain upon reconnection without causing thundering herds.'
+        'Database can only sustain a maximum of 2,000 read QPS before locking.',
+        'Stale news is unacceptable beyond 10 seconds of an editorial update.',
+        'Must protect against thundering herd / cache stampede catastrophe.'
       ]
     },
     options: [
       {
-        id: 'opt-rest',
-        name: 'HTTP/2 REST Polling & Batch POST',
-        tag: 'Stateless & Resilient',
-        description: 'Client polls for dispatch offers every 2 seconds via GET, and batches telemetry points into a gzip-compressed POST payload every 6 seconds.',
-        corePros: [
-          'Trivially load-balanced via standard L7 proxies (Cloudflare, AWS ALB).',
-          'Zero connection state on server; ideal for chaotic network disconnects.'
-        ],
-        coreCons: [
-          'Massive HTTP header overhead (even with HPACK) on tiny telemetry payloads.',
-          'Polling introduces dispatch latency jitter (half the poll interval on average).'
-        ]
+        id: 'opt-mutex',
+        name: 'Distributed Mutex / Lock with Stale Fallback',
+        tag: 'Lock & Serve Stale',
+        description: 'First request acquires a 2-second distributed lock to recompute and populate cache; all other 499,999 requests immediately receive the stale cached copy while the lock is held.',
+        corePros: ['Database receives exactly 1 recompute query instead of 500,000.', 'Clients get immediate sub-10ms response from stale cache.'],
+        coreCons: ['Requires robust distributed lock lease management to avoid deadlock if worker dies.']
+      },
+      {
+        id: 'opt-probabilistic',
+        name: 'Probabilistic Early Expiration (XFetch Algorithm)',
+        tag: 'Algorithmic Pre-fetch',
+        description: 'Clients calculate an exponential probability of recomputing the cache *before* it officially expires based on compute time and remaining TTL.',
+        corePros: ['Key never officially expires; refreshed in background seamlessly.', 'Zero lock contention or distributed mutex overhead.'],
+        coreCons: ['Statistically possible for multiple workers to trigger pre-fetch if probability window spikes.']
+      }
+    ],
+    quickPros: [
+      '🛡️ Exactly 1 query hits the database during cache miss',
+      '⚡ Stale cache fallback delivers instant sub-10ms response',
+      '🔄 Probabilistic background recompute avoids sudden hard expiration'
+    ],
+    quickCons: [
+      '🔒 Distributed mutex lease timeout management complexity',
+      '⏱️ Users may see slightly stale breaking news for up to 2 seconds'
+    ],
+    evaluationCriteria: ['Thundering Herd Protection', 'Database QPS Cap Adherence', 'P99 Latency Invariance', 'Simplicity'],
+    expertVerdict: 'The industry gold standard (used by Facebook, Cloudflare) is Probabilistic Early Expiration (XFetch) paired with a stale-while-revalidate fallback. As TTL nears zero, a single worker proactively refreshes the cache in the background while all other users continue reading the cached version.',
+    antiPattern: 'Letting cache keys expire hard without a mutex or stale fallback, causing 500,000 concurrent database queries that instantly crush connection pools.',
+    socraticLesson: 'The Stampede Axiom: Never allow a cache miss to trigger unbounded downstream computation. A single worker must recompute while all others read stale data.'
+  },
+  {
+    id: 'ride-hailing-3g',
+    title: 'Intermittent 3G Fleet Telemetry: MQTT vs WebSockets vs REST',
+    topic: 'tech',
+    difficulty: 'Senior',
+    scenario: 'You are architecting the driver GPS tracking and dispatch engine for 50,000 concurrent vehicles across emerging markets with 25% packet loss on 3G cellular roaming.',
+    scaleAndConstraints: {
+      scale: '50,000 active vehicles reporting GPS coordinates every 3 seconds.',
+      network: '25% packet loss, frequent cell tower handoffs, high mobile data plan costs.',
+      constraints: [
+        'Dispatch ride offers must arrive in < 800ms when connected.',
+        'Battery drain and cellular byte overhead must be strictly minimized.',
+        'Must buffer offline pings in local SQLite ring buffer without thundering herd.'
+      ]
+    },
+    options: [
+      {
+        id: 'opt-mqtt',
+        name: 'MQTT with Asymmetric QoS (QoS 0 for GPS, QoS 1 for Dispatch)',
+        tag: 'IoT Industry Standard',
+        description: 'Tiny 2-byte header; drops stale GPS packets during tunnel deadzones (QoS 0) while guaranteeing ride dispatch delivery (QoS 1).',
+        corePros: ['Extremely low mobile data consumption.', 'Built-in Last Will and Testament (LWT) for disconnected drivers.'],
+        coreCons: ['Requires running stateful clustered MQTT brokers (EMQX/VerneMQ).']
       },
       {
         id: 'opt-websocket',
-        name: 'Full-Duplex Persistent WebSockets',
-        tag: 'Low-Latency Stream',
-        description: 'A single long-lived TCP WebSocket connection carrying binary Protobuf or compact JSON frames for both telemetry streaming and server-initiated dispatch pushes.',
-        corePros: [
-          'Minimal per-message framing overhead (only 2-10 bytes header).',
-          'Sub-100ms server-to-driver dispatch dispatching without polling delay.'
-        ],
-        coreCons: [
-          'TCP connection drops trigger constant SSL handshakes and connection teardown storms.',
-          'Maintaining 50k sticky stateful TCP sockets across edge brokers requires dedicated state synchronizers (e.g. Redis pub/sub backplane).'
-        ]
-      },
-      {
-        id: 'opt-mqtt',
-        name: 'MQTT over TCP / QUIC with QoS 0/1',
-        tag: 'IoT Industry Standard',
-        description: 'A lightweight publish-subscribe messaging protocol designed specifically for constrained devices and unreliable networks, utilizing binary packet framing and configurable Quality of Service.',
-        corePros: [
-          'Tiny 2-byte fixed header; extraordinarily data-efficient for meter-billing data plans.',
-          'Built-in "Last Will and Testament" (LWT) and Keep-Alive detection for disconnected drivers.',
-          'QoS 0 for loss-tolerant GPS pings, QoS 1 for mission-critical trip dispatch offers.'
-        ],
-        coreCons: [
-          'Requires managing dedicated MQTT brokers (EMQX, Vernemq) rather than generic web app clusters.',
-          'Mobile OS backgrounding policies require careful keep-alive tuning to prevent premature socket killing.'
-        ]
+        name: 'Persistent Binary WebSockets with Protobuf',
+        tag: 'Bi-directional Stream',
+        description: 'Single long-lived TCP socket streaming compact binary frames.',
+        corePros: ['Low message overhead.', 'Immediate server-to-driver push.'],
+        coreCons: ['Frequent connection drops trigger constant SSL renegotiations.']
       }
     ],
     quickPros: [
-      '⚡ 2-byte compact binary header minimizes mobile carrier data costs',
-      '📡 QoS 0 allows loss-tolerant dropping of transient coordinates in tunnels',
-      '💾 Client-side SQLite ring buffer safely stores pings during disconnection',
-      '🔄 Native Last-Will-and-Testament (LWT) pinpoints network dropouts instantly'
+      '⚡ 2-byte binary header saves cellular driver bills',
+      '📡 QoS 0 discards stale tunnel coordinates cleanly',
+      '💾 Local SQLite ring buffer drains with jitter on reconnect'
     ],
     quickCons: [
-      '🏢 Requires operating stateful clustered broker infrastructure (EMQX/VerneMQ)',
-      '⚡ Mass reconnection stampede risk when 10,000 drivers exit tunnels together',
-      '📱 Mobile OS aggressive background socket termination requires custom keep-alive'
+      '🏢 Requires clustered broker infrastructure maintenance',
+      '⚡ Connection storm risk when thousands exit highway tunnels together'
     ],
-    evaluationCriteria: [
-      'Bandwidth Overhead & Mobile Data Consumption',
-      'Connection Recovery & Thundering Herd Resilience',
-      'Dispatch Latency Guarantee',
-      'Battery & CPU Utilization on Low-End Android',
-      'Operational Simplicity & Scalability'
-    ],
-    expertVerdict: 'The optimal enterprise architecture combines MQTT (or gRPC over HTTP/2) for device telemetry with asymmetric QoS levels: QoS 0 (Fire and Forget) for high-frequency GPS pings so dropped packets in tunnels are discarded rather than queued, and QoS 1 with client-side idempotency keys for dispatch ride offers. Telemetry is batched in a local SQLite ring buffer on the phone when offline, draining with exponential backoff and jitter upon network re-establishment.',
-    antiPattern: 'Using plain JSON over polling REST or unthrottled WebSockets without a backpressure/reconnection circuit breaker. When 10,000 drivers exit a highway tunnel simultaneously, naive reconnect loops will DDoS the API gateway and drain driver battery within 2 hours.'
+    evaluationCriteria: ['Bandwidth Efficiency', 'Connection Storm Resilience', 'Dispatch Latency', 'Battery Impact'],
+    expertVerdict: 'MQTT with QoS 0 for transient location updates + QoS 1 for transactional ride offers is the battle-tested standard across Uber, Grab, and Didi.',
+    antiPattern: 'Using REST HTTP polling over cellular networks, generating megabytes of HTTP header waste and draining driver batteries within two hours.',
+    socraticLesson: 'Network Framing Efficiency: Over unmetered fiber, 500-byte HTTP headers don\'t matter; over cellular IoT, 2-byte binary framing saves gigabytes and battery life.'
   },
-  {
-    id: 'crdt-vs-ot-canvas',
-    title: 'Infinite Collaborative Canvas: CRDTs vs OT vs Centralized Locks',
-    difficulty: 'Staff',
-    scenario: 'You are designing the collaborative engine for a Figma/Miro-style infinite whiteboard allowing up to 50 concurrent designers to pan, drag vectors, edit rich text, and sketch simultaneously.',
-    scaleAndConstraints: {
-      scale: '50 concurrent editors per room, up to 100,000 visual nodes on the canvas.',
-      network: 'Global distributed team with round-trip latencies ranging from 15ms to 350ms.',
-      constraints: [
-        'Local manipulation (dragging a card) must respond at 60-120fps with zero perceived lag.',
-        'Network partitions must resolve deterministically without loss of user edits.',
-        'Memory consumption on client browser must remain under 300MB.'
-      ]
-    },
-    options: [
-      {
-        id: 'opt-crdt',
-        name: 'Conflict-Free Replicated Data Types (CRDT)',
-        tag: 'Peer-to-Peer & Mathematically Proven',
-        description: 'Use state-based or operation-based CRDTs (e.g. Yjs, Automerge, LWW-Element-Set) where every spatial node operation is commutative and merges deterministically without a central arbiter.',
-        corePros: [
-          'Full offline support: users can sketch on an airplane and merge cleanly upon landing.',
-          'No single point of failure; works equally well over WebRTC peer-to-peer or server relay.'
-        ],
-        coreCons: [
-          'Metadata tombstone bloat: deleting and moving objects accumulates historical vector IDs, ballooning RAM.',
-          'Higher algorithmic complexity for non-trivial geometric hierarchies.'
-        ]
-      },
-      {
-        id: 'opt-ot',
-        name: 'Operational Transformation (OT) with Central Server',
-        tag: 'Google Docs Standard',
-        description: 'A centralized authority transforms incoming operations against concurrent operations that have already been committed, ensuring consistent global state.',
-        corePros: [
-          'Compact memory representation: no tombstones required since server dictates canonical log.',
-          'Proven at massive scale for linear text documents (Google Docs, Etherpad).'
-        ],
-        coreCons: [
-          'Extremely tricky and bug-prone when generalized from 1D strings to 2D spatial trees with grouping.',
-          'Requires every operation to route through a single authoritative sequencer, degrading offline editing.'
-        ]
-      },
-      {
-        id: 'opt-hybrid-spatial',
-        name: 'Hybrid: Ephemeral Spatial Locks + Last-Write-Wins CRDT',
-        tag: 'Pragmatic Modern Standard',
-        description: 'Treat object dragging as an ephemeral soft-lock (bounding box ownership broadcast over WebSockets), while underlying document tree uses lightweight Last-Write-Wins (LWW) records with vector clocks.',
-        corePros: [
-          'Zero conflict when two users drag the same rectangle: first user claims visual ownership.',
-          'Drastically lower metadata overhead than pure character-level CRDTs.'
-        ],
-        coreCons: [
-          'Requires active server arbitration to handle soft-lock contention gracefully.',
-          'Simultaneous offline edits to the exact same attribute resolve by timestamp rather than merging.'
-        ]
-      }
-    ],
-    quickPros: [
-      '🎨 60-120fps local optimistic rendering with zero waiting for server ACKs',
-      '📦 Hierarchical Last-Write-Wins (LWW) tree keeps browser memory under 150MB',
-      '🔒 Ephemeral bounding box locking prevents simultaneous conflicting dragging'
-    ],
-    quickCons: [
-      '🗑️ Historical tombstone accumulation requires background compaction',
-      '⏱️ Clock skew on client devices requires hybrid logical clocks (HLC)',
-      '🌐 Network partitions require deterministic timestamp reconciliation'
-    ],
-    evaluationCriteria: [
-      'Local FPS & Latency Invariance',
-      'Memory Footprint & Garbage Collection / Tombstones',
-      'Offline Resilience & Convergence Determinism',
-      'Implementation Complexity & Debuggability'
-    ],
-    expertVerdict: 'For 2D spatial vector canvases (unlike linear text documents), modern engines (Figma, Miro) avoid fine-grained character-level CRDTs or full OT. Instead, they utilize hierarchical Last-Write-Wins (LWW) trees paired with transient spatial broadcast channels for live cursor presence and object selection halos. Bounding boxes are locked ephemerally to prevent two users from fighting over the same anchor point.',
-    antiPattern: 'Attempting to build pure Operational Transformation for arbitrary nested 2D vector groups, or using naive JSON diffing that overwrites an entire board state on merge conflicts.'
-  },
+
+  // BUSINESS & STRATEGY
   {
     id: 'fintech-ledger',
-    title: 'Core Ledger at Scale: Event Sourcing vs ACID Relational 2PC',
+    title: 'Core Ledger at Scale: Event Sourcing vs Distributed ACID SQL',
+    topic: 'business',
     difficulty: 'Principal',
-    scenario: 'You are architecting the immutable core balance and transaction ledger for a neo-bank processing $500M in daily payments, subject to strict national banking audit requirements and zero-tolerance for balance discrepancies.',
+    scenario: 'You are architecting the immutable balance and transaction ledger for a neo-bank processing $500M in daily payments with zero tolerance for balance discrepancies or lost updates.',
     scaleAndConstraints: {
       scale: '25,000 transactions per second peak, 100M total customer accounts.',
-      network: 'Multi-region active-active deployment across two cloud availability zones.',
+      network: 'Multi-region active-active deployment.',
       constraints: [
-        'Strict double-entry bookkeeping: every debit must have an equal and opposite credit.',
-        'Balances must never go below overdraft limits (strict serializability / strong consistency).',
-        'Complete auditability: must be able to reconstruct the exact financial state of any account at any microsecond in history.'
+        'Strict double-entry bookkeeping: every debit must equal credit.',
+        'Strict serializability: balances can never go below credit limits.',
+        'Complete regulatory auditability: reconstruct balance at any microsecond in history.'
       ]
     },
     options: [
       {
-        id: 'opt-relational',
-        name: 'Distributed SQL (Spanner/Cockroach) with Row-Level Locking',
-        tag: 'ACID Strong Consistency',
-        description: 'Store balances in a distributed relational database using Raft/Paxos consensus, enforcing double-entry constraints in single ACID transactions with SELECT FOR UPDATE.',
-        corePros: [
-          'Immediate consistency: no lag between payment completion and balance deduction.',
-          'Familiar SQL querying and standard database constraints.'
-        ],
-        coreCons: [
-          'Hot-account contention: when thousands of customers send money to a single merchant (e.g. Amazon, Uber), row locks create catastrophic lock queues.',
-          'Audit trail requires separate mutation logging tables, risking synchronization drift.'
-        ]
+        id: 'opt-event-sourcing',
+        name: 'Event Sourcing + LMAX Disruptor In-Memory Journal',
+        tag: 'Immutable Ledger Standard',
+        description: 'Balances are never updated in place. Every transaction is appended to an immutable journal; accounts are sharded across single-threaded memory partitions.',
+        corePros: ['100k+ TPS throughput with zero database row locking.', 'Native point-in-time forensic audit replay.'],
+        coreCons: ['Read projections have slight eventual consistency catchup lag.']
       },
       {
-        id: 'opt-event-sourcing',
-        name: 'Event Sourcing + CQRS with In-Memory State Machine (LMAX Disruptor Pattern)',
-        tag: 'Immutable Ledger',
-        description: 'Never mutate account balances in place. Record every transaction as an immutable append-only journal event. Accounts are partitioned by account ID across single-threaded deterministic in-memory processors.',
-        corePros: [
-          'Mathematical immutability: zero risk of history modification or unrecorded mutations.',
-          'Blistering throughput (>100k TPS) because in-memory ring buffers eliminate database row locking.',
-          'Point-in-time travel: replay events up to any timestamp for regulatory audits.'
-        ],
-        coreCons: [
-          'Eventual consistency for read models: balance query models must handle catch-up projection latency.',
-          'Snapshot management and event schema evolution (upcasters) require significant engineering rigor.'
-        ]
+        id: 'opt-relational',
+        name: 'Distributed SQL (Spanner/Cockroach) Row Locks',
+        tag: 'ACID Strong Consistency',
+        description: 'Balances stored in relational tables with SELECT FOR UPDATE transactions.',
+        corePros: ['Immediate consistency on read queries.', 'Standard SQL constraints.'],
+        coreCons: ['Catastrophic row-lock queuing on hot merchant accounts (e.g. Amazon, Uber).']
       }
     ],
     quickPros: [
@@ -767,182 +702,137 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
       '📊 Read model query projections experience slight eventual consistency catch-up',
       '🔄 Requires strict event schema versioning and upcaster management for mutations'
     ],
-    evaluationCriteria: [
-      'Audit Compliance & Immutability',
-      'Hot-Account Lock Contention Resistance',
-      'Disaster Recovery & Point-in-Time Replay',
-      'Latency at 99.9th Percentile'
-    ],
-    expertVerdict: 'The Gold Standard for modern high-throughput ledgers (e.g. Stripe, LMAX, Nubank) is Event Sourcing paired with the LMAX Disruptor pattern. Balances are derived projections of an immutable, append-only journal of financial postings. Double-entry validation occurs in a deterministic single-threaded memory partition per account shard, completely eliminating distributed 2-phase lock contention while providing native forensic auditability.',
-    antiPattern: 'Updating a customer balance with `UPDATE accounts SET balance = balance - amount WHERE id = ?` in an unversioned relational table. A single lost update or concurrency race destroys ledger parity and violates federal banking audit compliance.'
+    evaluationCriteria: ['Audit Compliance', 'Hot-Account Contention', 'Disaster Recovery', 'Throughput'],
+    expertVerdict: 'Modern financial infrastructure (Stripe, LMAX, Nubank) relies on Event Sourcing. Immutable ledger postings eliminate row-locking contention entirely.',
+    antiPattern: 'Executing `UPDATE accounts SET balance = balance - 10 WHERE id = ?` in place without an immutable double-entry journal.',
+    socraticLesson: 'Accounting Principles in Software: True ledgers never erase or overwrite numbers; they only record append-only compensating entries.'
   }
 ];
 
-export interface GameLevel {
-  levelNumber: number;
-  worldNumber: 1 | 2 | 3;
-  worldName: string;
-  discipline: 'fermi' | 'lateral' | 'architecture';
-  challengeId: string;
-  title: string;
-  shortDesc: string;
-  difficultyBadge: 'Warmup' | 'Standard' | 'Hardcore' | 'Boss';
+// ----------------------------------------------------------------------
+// 4. DYNAMIC LEVEL MAPS PER TOPIC
+// ----------------------------------------------------------------------
+export function getLevelsForTopic(topic: string): GameLevel[] {
+  // Normalize topic
+  const t = (topic || 'tech').toLowerCase();
+
+  if (t.includes('tech') || t === 'tech') {
+    return [
+      { levelNumber: 1, worldNumber: 1, worldName: 'World 1: Silicon Foundations', discipline: 'fermi', challengeId: 'gpu-vram-llm', title: '70B LLM VRAM Footprint', shortDesc: 'First-principles memory calculation for loading LLM weights and KV cache', difficultyBadge: 'Warmup', topic: 'tech' },
+      { levelNumber: 2, worldNumber: 1, worldName: 'World 1: Silicon Foundations', discipline: 'lateral', challengeId: 'zero-byte-leak', title: 'The 0-Byte Payload Crash', shortDesc: 'Why an empty health check ping caused server Out-of-Memory crashes', difficultyBadge: 'Warmup', topic: 'tech' },
+      { levelNumber: 3, worldNumber: 1, worldName: 'World 1: Silicon Foundations', discipline: 'architecture', challengeId: 'cache-stampede-social', title: 'Breaking News Cache Stampede', shortDesc: 'Protecting databases from 500k QPS thundering herds during cache misses', difficultyBadge: 'Standard', topic: 'tech' },
+      { levelNumber: 4, worldNumber: 1, worldName: 'World 1: Silicon Foundations', discipline: 'fermi', challengeId: 'fiber-optics-latency', title: 'Global Fiber Light Speed', shortDesc: 'Calculate the theoretical speed-of-light propagation latency in glass', difficultyBadge: 'Standard', topic: 'tech' },
+      { levelNumber: 5, worldNumber: 1, worldName: 'World 1: Silicon Foundations', discipline: 'lateral', challengeId: 'clock-rollback-deadlock', title: 'The Ghost in the Deadlock', shortDesc: 'A distributed database freezes at 2:00 AM on Sunday with 0% CPU', difficultyBadge: 'Standard', topic: 'tech' },
+
+      { levelNumber: 6, worldNumber: 2, worldName: 'World 2: Distributed Concurrency', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Fleet Telemetry under 3G', shortDesc: 'Design bidirectional vehicle telemetry across 25% packet loss networks', difficultyBadge: 'Standard', topic: 'tech' },
+      { levelNumber: 7, worldNumber: 2, worldName: 'World 2: Distributed Concurrency', discipline: 'fermi', challengeId: 'ai-datacenter-water', title: 'AI Data Center Water Load', shortDesc: 'Weekly cooling thermodynamics for a 100MW training cluster', difficultyBadge: 'Hardcore', topic: 'tech' },
+      { levelNumber: 8, worldNumber: 2, worldName: 'World 2: Distributed Concurrency', discipline: 'lateral', challengeId: 'zero-byte-leak', title: 'Buffer Pool Exhaustion', shortDesc: 'Trace socket EOF handling and memory allocation lifecycles', difficultyBadge: 'Standard', topic: 'tech' },
+      { levelNumber: 9, worldNumber: 2, worldName: 'World 2: Distributed Concurrency', discipline: 'architecture', challengeId: 'cache-stampede-social', title: 'Probabilistic Expiration', shortDesc: 'Evaluate the XFetch algorithm against distributed mutex locks', difficultyBadge: 'Hardcore', topic: 'tech' },
+      { levelNumber: 10, worldNumber: 2, worldName: 'World 2: Distributed Concurrency', discipline: 'lateral', challengeId: 'clock-rollback-deadlock', title: 'Monotonic Time Paradox', shortDesc: 'Solve the lock lease starvation caused by calendar clock adjustments', difficultyBadge: 'Boss', topic: 'tech' },
+
+      { levelNumber: 11, worldNumber: 3, worldName: 'World 3: Hyperscale Architecture', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'High-Throughput Mobile Protocols', shortDesc: 'Synthesize MQTT binary QoS against Protobuf WebSockets', difficultyBadge: 'Hardcore', topic: 'tech' },
+      { levelNumber: 12, worldNumber: 3, worldName: 'World 3: Hyperscale Architecture', discipline: 'fermi', challengeId: 'gpu-vram-llm', title: 'Inference Context Scaling', shortDesc: 'Calculate KV cache expansion for 128k context windows', difficultyBadge: 'Hardcore', topic: 'tech' },
+      { levelNumber: 13, worldNumber: 3, worldName: 'World 3: Hyperscale Architecture', discipline: 'fermi', challengeId: 'fiber-optics-latency', title: 'Trans-Oceanic Submarine Routes', shortDesc: 'Calculate multi-hop optical switching and amplifier delay', difficultyBadge: 'Hardcore', topic: 'tech' },
+      { levelNumber: 14, worldNumber: 3, worldName: 'World 3: Hyperscale Architecture', discipline: 'architecture', challengeId: 'cache-stampede-social', title: 'Multi-Region Cache Coherency', shortDesc: 'Defend distributed cache invalidation across 3 cloud regions', difficultyBadge: 'Hardcore', topic: 'tech' },
+      { levelNumber: 15, worldNumber: 3, worldName: 'World 3: Hyperscale Architecture', discipline: 'lateral', challengeId: 'clock-rollback-deadlock', title: 'The Grandmaster Silicon Trial', shortDesc: 'The ultimate distributed systems first-principles resistance challenge', difficultyBadge: 'Boss', topic: 'tech' }
+    ];
+  }
+
+  if (t.includes('space') || t === 'space') {
+    return [
+      { levelNumber: 1, worldNumber: 1, worldName: 'World 1: Low Earth Orbit', discipline: 'fermi', challengeId: 'jwst-data-beam', title: 'JWST Daily Downlink', shortDesc: 'Data transmission rates from the L2 Lagrange point to Earth', difficultyBadge: 'Warmup', topic: 'space' },
+      { levelNumber: 2, worldNumber: 1, worldName: 'World 1: Low Earth Orbit', discipline: 'lateral', challengeId: 'silent-spacesuit', title: 'The Silent Spacesuit', shortDesc: 'An astronaut suffocates in an airtight suit full of oxygen', difficultyBadge: 'Warmup', topic: 'space' },
+      { levelNumber: 3, worldNumber: 1, worldName: 'World 1: Low Earth Orbit', discipline: 'fermi', challengeId: 'fiber-optics-latency', title: 'Orbital Speed of Light', shortDesc: 'Calculate radio propagation delays from satellites to ground stations', difficultyBadge: 'Standard', topic: 'space' },
+      { levelNumber: 4, worldNumber: 1, worldName: 'World 1: Low Earth Orbit', discipline: 'lateral', challengeId: 'desert-package', title: 'The High-Altitude Drop', shortDesc: 'Deduce how a body arrived in a remote area without ground tracks', difficultyBadge: 'Standard', topic: 'space' },
+      { levelNumber: 5, worldNumber: 1, worldName: 'World 1: Low Earth Orbit', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Deep Space Telemetry Queues', shortDesc: 'Asynchronous store-and-forward telemetry for deep space probes', difficultyBadge: 'Standard', topic: 'space' },
+
+      { levelNumber: 6, worldNumber: 2, worldName: 'World 2: Deep Space Corridor', discipline: 'fermi', challengeId: 'jwst-data-beam', title: 'Radiation-Hardened Memory', shortDesc: 'Calculate memory limits under cosmic ray bit-flip constraints', difficultyBadge: 'Standard', topic: 'space' },
+      { levelNumber: 7, worldNumber: 2, worldName: 'World 2: Deep Space Corridor', discipline: 'lateral', challengeId: 'silent-spacesuit', title: 'Closed-Loop Air Scrubbing', shortDesc: 'Diagnose the chemical failure in the closed-loop life support circuit', difficultyBadge: 'Standard', topic: 'space' },
+      { levelNumber: 8, worldNumber: 2, worldName: 'World 2: Deep Space Corridor', discipline: 'fermi', challengeId: 'fiber-optics-latency', title: 'Mars Telemetry Latency', shortDesc: 'Calculate the 24-minute roundtrip light delay to the Martian surface', difficultyBadge: 'Hardcore', topic: 'space' },
+      { levelNumber: 9, worldNumber: 2, worldName: 'World 2: Deep Space Corridor', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Loss-Tolerant Deep Space Radio', shortDesc: 'Store-and-forward buffer architecture during orbital occultation', difficultyBadge: 'Hardcore', topic: 'space' },
+      { levelNumber: 10, worldNumber: 2, worldName: 'World 2: Deep Space Corridor', discipline: 'lateral', challengeId: 'desert-package', title: 'Orbital Re-entry Paradox', shortDesc: 'Unravel high-altitude aerodynamic deceleration and parachute failures', difficultyBadge: 'Boss', topic: 'space' },
+
+      { levelNumber: 11, worldNumber: 3, worldName: 'World 3: Interstellar Trials', discipline: 'fermi', challengeId: 'jwst-data-beam', title: 'Deep Space Downlink Windows', shortDesc: 'Schedule Ka-band passes across the Deep Space Network', difficultyBadge: 'Hardcore', topic: 'space' },
+      { levelNumber: 12, worldNumber: 3, worldName: 'World 3: Interstellar Trials', discipline: 'lateral', challengeId: 'silent-spacesuit', title: 'Hypercapnia Emergency', shortDesc: 'Synthesize life-support gas balance under physical pressure', difficultyBadge: 'Hardcore', topic: 'space' },
+      { levelNumber: 13, worldNumber: 3, worldName: 'World 3: Interstellar Trials', discipline: 'fermi', challengeId: 'fiber-optics-latency', title: 'Interplanetary Communication Bounds', shortDesc: 'Speed of light limits across astronomical units', difficultyBadge: 'Hardcore', topic: 'space' },
+      { levelNumber: 14, worldNumber: 3, worldName: 'World 3: Interstellar Trials', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Constellation Mesh Architecture', shortDesc: 'Low-Earth-orbit laser inter-satellite link routing', difficultyBadge: 'Hardcore', topic: 'space' },
+      { levelNumber: 15, worldNumber: 3, worldName: 'World 3: Interstellar Trials', discipline: 'lateral', challengeId: 'desert-package', title: 'The Grandmaster Cosmic Trial', shortDesc: 'Master extreme spatial and environmental deduction', difficultyBadge: 'Boss', topic: 'space' }
+    ];
+  }
+
+  if (t.includes('business') || t === 'business') {
+    return [
+      { levelNumber: 1, worldNumber: 1, worldName: 'World 1: Venture Fundamentals', discipline: 'fermi', challengeId: 'startup-burn-rate', title: 'Series-A AI Cloud Burn', shortDesc: 'Estimate monthly GPU bills for 250k daily active users', difficultyBadge: 'Warmup', topic: 'business' },
+      { levelNumber: 2, worldNumber: 1, worldName: 'World 1: Venture Fundamentals', discipline: 'lateral', challengeId: 'free-product-pricing', title: 'The Profitable Free Store', shortDesc: 'How a store giving away free merchandise made record profits', difficultyBadge: 'Warmup', topic: 'business' },
+      { levelNumber: 3, worldNumber: 1, worldName: 'World 1: Venture Fundamentals', discipline: 'architecture', challengeId: 'fintech-ledger', title: 'Core Banking Ledger', shortDesc: 'Double-entry immutability at 25,000 transactions per second', difficultyBadge: 'Standard', topic: 'business' },
+      { levelNumber: 4, worldNumber: 1, worldName: 'World 1: Venture Fundamentals', discipline: 'fermi', challengeId: 'tokyo-morning-coffee', title: 'Metropolitan Consumer Demand', shortDesc: 'Aggregate daily commuter consumption volumes', difficultyBadge: 'Standard', topic: 'business' },
+      { levelNumber: 5, worldNumber: 1, worldName: 'World 1: Venture Fundamentals', discipline: 'lateral', challengeId: 'free-product-pricing', title: 'Precious Metal Recycling', shortDesc: 'Uncover the hidden supply chain monetization', difficultyBadge: 'Standard', topic: 'business' },
+
+      { levelNumber: 6, worldNumber: 2, worldName: 'World 2: Scale & Economics', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Marketplace Driver Dispatch', shortDesc: 'Balance driver data costs against passenger dispatch latency', difficultyBadge: 'Standard', topic: 'business' },
+      { levelNumber: 7, worldNumber: 2, worldName: 'World 2: Scale & Economics', discipline: 'fermi', challengeId: 'startup-burn-rate', title: 'Unit Economics Calibrations', shortDesc: 'Model token margins per subscriber against server costs', difficultyBadge: 'Standard', topic: 'business' },
+      { levelNumber: 8, worldNumber: 2, worldName: 'World 2: Scale & Economics', discipline: 'architecture', challengeId: 'fintech-ledger', title: 'Event Sourcing Auditing', shortDesc: 'Evaluate regulatory compliance and replay ledgers', difficultyBadge: 'Hardcore', topic: 'business' },
+      { levelNumber: 9, worldNumber: 2, worldName: 'World 2: Scale & Economics', discipline: 'lateral', challengeId: 'free-product-pricing', title: 'Zero-Cost Inventory Sourcing', shortDesc: 'Deconstruct two-sided customer incentive models', difficultyBadge: 'Hardcore', topic: 'business' },
+      { levelNumber: 10, worldNumber: 2, worldName: 'World 2: Scale & Economics', discipline: 'architecture', challengeId: 'fintech-ledger', title: 'High-Contention Hot Accounts', shortDesc: 'Resolve double-entry locks during viral merchant payments', difficultyBadge: 'Boss', topic: 'business' },
+
+      { levelNumber: 11, worldNumber: 3, worldName: 'World 3: Enterprise Strategy', discipline: 'fermi', challengeId: 'startup-burn-rate', title: 'Venture Runway Modeling', shortDesc: 'Calculate GPU amortization against gross revenue', difficultyBadge: 'Hardcore', topic: 'business' },
+      { levelNumber: 12, worldNumber: 3, worldName: 'World 3: Enterprise Strategy', discipline: 'architecture', challengeId: 'fintech-ledger', title: 'Point-in-Time Financial Replay', shortDesc: 'Forensic audit state reconstruction at microsecond granularity', difficultyBadge: 'Hardcore', topic: 'business' },
+      { levelNumber: 13, worldNumber: 3, worldName: 'World 3: Enterprise Strategy', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Cellular Plan Arbitrage', shortDesc: 'Minimize carrier data tariffs for 50,000 driver fleets', difficultyBadge: 'Hardcore', topic: 'business' },
+      { levelNumber: 14, worldNumber: 3, worldName: 'World 3: Enterprise Strategy', discipline: 'lateral', challengeId: 'free-product-pricing', title: 'Monetization Mechanics', shortDesc: 'Reverse-engineer unconventional revenue architectures', difficultyBadge: 'Hardcore', topic: 'business' },
+      { levelNumber: 15, worldNumber: 3, worldName: 'World 3: Enterprise Strategy', discipline: 'architecture', challengeId: 'fintech-ledger', title: 'The Grandmaster Executive Trial', shortDesc: 'The ultimate financial architecture and unit economics defense', difficultyBadge: 'Boss', topic: 'business' }
+    ];
+  }
+
+  // Default: Urban & Everyday / Riddles
+  return [
+    { levelNumber: 1, worldNumber: 1, worldName: 'World 1: The Synaptic Spark', discipline: 'fermi', challengeId: 'tokyo-morning-coffee', title: 'Tokyo Morning Rush', shortDesc: 'Warm-up estimation of daily coffee consumption in Greater Tokyo', difficultyBadge: 'Warmup', topic: 'everyday' },
+    { levelNumber: 2, worldNumber: 1, worldName: 'World 1: The Synaptic Spark', discipline: 'lateral', challengeId: 'penthouse-elevator', title: 'The 10-Floor Walk', shortDesc: 'Why a man walks stairs on sunny days but takes the elevator in rain', difficultyBadge: 'Warmup', topic: 'riddles' },
+    { levelNumber: 3, worldNumber: 1, worldName: 'World 1: The Synaptic Spark', discipline: 'fermi', challengeId: 'chicago-pianos', title: 'The Chicago Piano Tuners', shortDesc: 'The quintessential Enrico Fermi order-of-magnitude estimation', difficultyBadge: 'Standard', topic: 'everyday' },
+    { levelNumber: 4, worldNumber: 1, worldName: 'World 1: The Synaptic Spark', discipline: 'lateral', challengeId: 'desert-package', title: 'The Desert Package', shortDesc: 'A man found dead in the desert with an unopened package and no tracks', difficultyBadge: 'Standard', topic: 'riddles' },
+    { levelNumber: 5, worldNumber: 1, worldName: 'World 1: The Synaptic Spark', discipline: 'architecture', challengeId: 'ride-hailing-3g', title: 'Fleet Telemetry under 3G', shortDesc: 'Design telemetry for 50k drivers across intermittent cellular networks', difficultyBadge: 'Standard', topic: 'tech' },
+
+    { levelNumber: 6, worldNumber: 2, worldName: 'World 2: Divergent Labyrinth', discipline: 'lateral', challengeId: 'desert-package', title: 'The Parachute Fall', shortDesc: 'Deduce the free-fall mechanism and terminal trajectory', difficultyBadge: 'Standard', topic: 'riddles' },
+    { levelNumber: 7, worldNumber: 2, worldName: 'World 2: Divergent Labyrinth', discipline: 'fermi', challengeId: 'chicago-pianos', title: 'Urban Demographics Modeling', shortDesc: 'Household penetration rates and annual tuning frequencies', difficultyBadge: 'Standard', topic: 'everyday' },
+    { levelNumber: 8, worldNumber: 2, worldName: 'World 2: Divergent Labyrinth', discipline: 'lateral', challengeId: 'penthouse-elevator', title: 'Physical Stature Constraints', shortDesc: 'Shatter assumptions regarding elevator mechanics and phobias', difficultyBadge: 'Standard', topic: 'riddles' },
+    { levelNumber: 9, worldNumber: 2, worldName: 'World 2: Divergent Labyrinth', discipline: 'architecture', challengeId: 'cache-stampede-social', title: 'Cache Stampede Defense', shortDesc: 'Protect databases from 500k QPS thundering herds', difficultyBadge: 'Hardcore', topic: 'tech' },
+    { levelNumber: 10, worldNumber: 2, worldName: 'World 2: Divergent Labyrinth', discipline: 'lateral', challengeId: 'desert-package', title: 'The Silent Skies', shortDesc: 'Master divergent inquiry to eliminate ground assumptions', difficultyBadge: 'Boss', topic: 'riddles' },
+
+    { levelNumber: 11, worldNumber: 3, worldName: 'World 3: Citadel of Systems', discipline: 'fermi', challengeId: 'tokyo-morning-coffee', title: 'Metropolitan Logistics', shortDesc: 'Beverage supply chain throughput during morning commute', difficultyBadge: 'Hardcore', topic: 'everyday' },
+    { levelNumber: 12, worldNumber: 3, worldName: 'World 3: Citadel of Systems', discipline: 'architecture', challengeId: 'fintech-ledger', title: 'Core High-Throughput Ledger', shortDesc: 'Event Sourcing vs Relational 2-Phase Commit at 25k TPS', difficultyBadge: 'Hardcore', topic: 'business' },
+    { levelNumber: 13, worldNumber: 3, worldName: 'World 3: Citadel of Systems', discipline: 'fermi', challengeId: 'chicago-pianos', title: 'Tuning Capacity Bounds', shortDesc: 'Labor supply modeling and institutional music conservatories', difficultyBadge: 'Hardcore', topic: 'everyday' },
+    { levelNumber: 14, worldNumber: 3, worldName: 'World 3: Citadel of Systems', discipline: 'architecture', challengeId: 'cache-stampede-social', title: 'Scale & Resilience Mastery', shortDesc: 'Probabilistic early cache recompute under peak load', difficultyBadge: 'Hardcore', topic: 'tech' },
+    { levelNumber: 15, worldNumber: 3, worldName: 'World 3: Citadel of Systems', discipline: 'lateral', challengeId: 'desert-package', title: 'The Grandmaster Riddle Trial', shortDesc: 'The ultimate unassisted cognitive resistance examination', difficultyBadge: 'Boss', topic: 'riddles' }
+  ];
 }
 
-export const GAME_LEVELS: GameLevel[] = [
-  // World 1: The Synaptic Spark (Warm-ups & Confidence Boosters)
-  {
-    levelNumber: 1,
-    worldNumber: 1,
-    worldName: 'World 1: The Synaptic Spark',
-    discipline: 'fermi',
-    challengeId: 'tokyo-morning-coffee',
-    title: 'Tokyo Morning Rush',
-    shortDesc: 'Warm-up estimation of daily morning coffee intake in Greater Tokyo',
-    difficultyBadge: 'Warmup'
-  },
-  {
-    levelNumber: 2,
-    worldNumber: 1,
-    worldName: 'World 1: The Synaptic Spark',
-    discipline: 'lateral',
-    challengeId: 'penthouse-elevator',
-    title: 'The 10-Floor Walk',
-    shortDesc: 'Why does a man take the stairs on sunny days but the elevator when it rains?',
-    difficultyBadge: 'Warmup'
-  },
-  {
-    levelNumber: 3,
-    worldNumber: 1,
-    worldName: 'World 1: The Synaptic Spark',
-    discipline: 'fermi',
-    challengeId: 'chicago-pianos',
-    title: 'The Chicago Piano Tuners',
-    shortDesc: 'The quintessential Enrico Fermi order-of-magnitude estimation',
-    difficultyBadge: 'Standard'
-  },
-  {
-    levelNumber: 4,
-    worldNumber: 1,
-    worldName: 'World 1: The Synaptic Spark',
-    discipline: 'lateral',
-    challengeId: 'two-iced-teas',
-    title: 'The Poisoned Iced Teas',
-    shortDesc: 'Two identical drinks, one rapid drinker survives, the slow sipper dies',
-    difficultyBadge: 'Standard'
-  },
-  {
-    levelNumber: 5,
-    worldNumber: 1,
-    worldName: 'World 1: The Synaptic Spark',
-    discipline: 'architecture',
-    challengeId: 'ride-hailing-3g',
-    title: 'Fleet Telemetry under 3G',
-    shortDesc: 'Design telemetry for 50k drivers across intermittent cellular networks',
-    difficultyBadge: 'Standard'
-  },
-
-  // World 2: Divergent Labyrinth (Lateral Intuition & Speed)
-  {
-    levelNumber: 6,
-    worldNumber: 2,
-    worldName: 'World 2: Divergent Labyrinth',
-    discipline: 'lateral',
-    challengeId: 'desert-package',
-    title: 'The Desert Package',
-    shortDesc: 'A man found dead in the desert with an unopened package and no tracks',
-    difficultyBadge: 'Standard'
-  },
-  {
-    levelNumber: 7,
-    worldNumber: 2,
-    worldName: 'World 2: Divergent Labyrinth',
-    discipline: 'fermi',
-    challengeId: 'golf-balls-boeing-747',
-    title: 'Golf Balls in a 747',
-    shortDesc: 'Spherical Kepler close-packing and cabin volume calculation',
-    difficultyBadge: 'Standard'
-  },
-  {
-    levelNumber: 8,
-    worldNumber: 2,
-    worldName: 'World 2: Divergent Labyrinth',
-    discipline: 'lateral',
-    challengeId: 'lighthouse-tragedy',
-    title: 'The Midnight Switch',
-    shortDesc: 'A solitary man flips off a switch and hundreds of people perish',
-    difficultyBadge: 'Standard'
-  },
-  {
-    levelNumber: 9,
-    worldNumber: 2,
-    worldName: 'World 2: Divergent Labyrinth',
-    discipline: 'architecture',
-    challengeId: 'crdt-vs-ot-canvas',
-    title: 'Collaborative Infinite Canvas',
-    shortDesc: 'CRDT vs OT vs Ephemeral Locks for 50 concurrent designers',
-    difficultyBadge: 'Hardcore'
-  },
-  {
-    levelNumber: 10,
-    worldNumber: 2,
-    worldName: 'World 2: Divergent Labyrinth',
-    discipline: 'lateral',
-    challengeId: 'mountain-cabin',
-    title: 'The Silent Mountain Cabin',
-    shortDesc: 'Thirty people dead in a snowy summit cabin with zero violence',
-    difficultyBadge: 'Boss'
-  },
-
-  // World 3: Citadel of Systems (High-Stakes Mastery & Thermodynamics)
-  {
-    levelNumber: 11,
-    worldNumber: 3,
-    worldName: 'World 3: Citadel of Systems',
-    discipline: 'fermi',
-    challengeId: 'ai-datacenter-water',
-    title: 'AI Data Center Water Load',
-    shortDesc: 'Weekly evaporative cooling requirements for a 100MW cluster',
-    difficultyBadge: 'Hardcore'
-  },
-  {
-    levelNumber: 12,
-    worldNumber: 3,
-    worldName: 'World 3: Citadel of Systems',
-    discipline: 'architecture',
-    challengeId: 'fintech-ledger',
-    title: 'Core High-Throughput Ledger',
-    shortDesc: 'Immutable Event Sourcing vs ACID Relational Locking at 25k TPS',
-    difficultyBadge: 'Hardcore'
-  },
-  {
-    levelNumber: 13,
-    worldNumber: 3,
-    worldName: 'World 3: Citadel of Systems',
-    discipline: 'fermi',
-    challengeId: 'atlantic-aviation-fuel',
-    title: 'Transatlantic Aviation Fuel',
-    shortDesc: 'Daily metric tons of Jet-A burned over North Atlantic tracks',
-    difficultyBadge: 'Hardcore'
-  },
-  {
-    levelNumber: 14,
-    worldNumber: 3,
-    worldName: 'World 3: Citadel of Systems',
-    discipline: 'architecture',
-    challengeId: 'ride-hailing-3g',
-    title: 'Scale & Resilience Mastery',
-    shortDesc: 'Defend multi-region active-active failure modes under catastrophic partition',
-    difficultyBadge: 'Hardcore'
-  },
-  {
-    levelNumber: 15,
-    worldNumber: 3,
-    worldName: 'World 3: Citadel of Systems',
-    discipline: 'lateral',
-    challengeId: 'desert-package',
-    title: 'The Grandmaster Riddle Trial',
-    shortDesc: 'The ultimate unassisted cognitive resistance examination',
-    difficultyBadge: 'Boss'
+export function getFermiChallenge(idOrIdx?: string | number): FermiChallenge {
+  if (typeof idOrIdx === 'number') {
+    return FERMI_CHALLENGES[idOrIdx] || FERMI_CHALLENGES[0];
   }
-];
+  if (typeof idOrIdx === 'string') {
+    const found = FERMI_CHALLENGES.find(c => c.id === idOrIdx);
+    if (found) return found;
+  }
+  return FERMI_CHALLENGES[0];
+}
+
+export function getLateralChallenge(idOrIdx?: string | number): LateralChallenge {
+  if (typeof idOrIdx === 'number') {
+    return LATERAL_CHALLENGES[idOrIdx] || LATERAL_CHALLENGES[0];
+  }
+  if (typeof idOrIdx === 'string') {
+    const found = LATERAL_CHALLENGES.find(c => c.id === idOrIdx);
+    if (found) return found;
+  }
+  return LATERAL_CHALLENGES[0];
+}
+
+export function getArchitectureChallenge(idOrIdx?: string | number): ArchitectureChallenge {
+  if (typeof idOrIdx === 'number') {
+    return ARCHITECTURE_CHALLENGES[idOrIdx] || ARCHITECTURE_CHALLENGES[0];
+  }
+  if (typeof idOrIdx === 'string') {
+    const found = ARCHITECTURE_CHALLENGES.find(c => c.id === idOrIdx);
+    if (found) return found;
+  }
+  return ARCHITECTURE_CHALLENGES[0];
+}
