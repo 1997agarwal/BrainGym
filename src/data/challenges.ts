@@ -14,6 +14,8 @@ export interface FermiChallenge {
     formula: string;
     estimatedValue: string;
   }[];
+  quickChips: string[];
+  magnitudeButtons: number[];
   hints: string[];
   funFact: string;
 }
@@ -31,6 +33,7 @@ export interface LateralChallenge {
   scenario: string;
   solution: string;
   coreInsight: string;
+  quickQuestions: string[];
   hints: string[];
   canonicalQuestions: LateralQuestionAnswer[];
 }
@@ -55,6 +58,8 @@ export interface ArchitectureChallenge {
     constraints: string[];
   };
   options: ArchitectureOption[];
+  quickPros: string[];
+  quickCons: string[];
   evaluationCriteria: string[];
   expertVerdict: string;
   antiPattern: string;
@@ -71,6 +76,14 @@ export const FERMI_CHALLENGES: FermiChallenge[] = [
     targetValue: 125,
     unit: 'piano tuners',
     displayTarget: '~100 - 150 piano tuners',
+    quickChips: [
+      'Population: ~2.7M residents',
+      'Household size: ~2.5 people/home',
+      'Piano ownership density: ~2%',
+      'Tuning cycle: ~0.8 times per year',
+      'Tuner capacity: ~500 tunings / year'
+    ],
+    magnitudeButtons: [10, 50, 100, 150, 500, 1000],
     sampleDecomposition: [
       {
         step: '1. Total Population',
@@ -120,6 +133,13 @@ export const FERMI_CHALLENGES: FermiChallenge[] = [
     targetValue: 47250000,
     unit: 'liters / day',
     displayTarget: '~45,000,000 to 50,000,000 liters / day',
+    quickChips: [
+      'Daily flights: ~1,500 wide-bodies',
+      'Avg flight duration: ~7 hours cruise',
+      'Fuel burn rate: ~4,500 L/hour',
+      'Total daily flight-hours: ~10,500 hrs'
+    ],
+    magnitudeButtons: [1000000, 10000000, 45000000, 100000000],
     sampleDecomposition: [
       {
         step: '1. Daily Transatlantic Flights',
@@ -163,6 +183,13 @@ export const FERMI_CHALLENGES: FermiChallenge[] = [
     targetValue: 14000000,
     unit: 'golf balls',
     displayTarget: '~12,000,000 to 15,000,000 golf balls',
+    quickChips: [
+      'Cabin volume: ~860 m³',
+      'Single ball volume: ~40.7 cm³',
+      'Kepler sphere packing: ~64% fill ratio',
+      'Usable volume: ~550 m³'
+    ],
+    magnitudeButtons: [500000, 1000000, 5000000, 14000000, 50000000],
     sampleDecomposition: [
       {
         step: '1. Interior Cabin Volume',
@@ -205,6 +232,13 @@ export const FERMI_CHALLENGES: FermiChallenge[] = [
     targetValue: 30240000,
     unit: 'liters / week',
     displayTarget: '~25,000,000 to 35,000,000 liters / week',
+    quickChips: [
+      'Continuous power: 100,000 kW',
+      'Weekly hours: 168 hours',
+      'Total weekly energy: 16.8M kWh',
+      'Evaporative WUE: ~1.8 L / kWh'
+    ],
+    magnitudeButtons: [1000000, 10000000, 30000000, 100000000],
     sampleDecomposition: [
       {
         step: '1. Power Consumption per Hour',
@@ -247,6 +281,13 @@ export const FERMI_CHALLENGES: FermiChallenge[] = [
     targetValue: 18000000,
     unit: 'cups of coffee',
     displayTarget: '~15,000,000 to 20,000,000 cups',
+    quickChips: [
+      'Greater Tokyo pop: ~37.4M',
+      'Working demographic: ~60%',
+      'Coffee drinkers ratio: ~70%',
+      'Morning commute intake: ~1.15 cups'
+    ],
+    magnitudeButtons: [1000000, 5000000, 10000000, 18000000, 50000000],
     sampleDecomposition: [
       {
         step: '1. Greater Tokyo Population',
@@ -289,6 +330,13 @@ export const LATERAL_CHALLENGES: LateralChallenge[] = [
     scenario: 'A man is found dead lying facedown in the middle of a vast desert clutching an unopened package. There are no tire tracks, footprints, or other humans within 50 miles. How did he die?',
     solution: 'The man jumped from an airplane whose engines failed. The unopened package in his hands was his parachute, which failed to deploy, leading to a fatal impact.',
     coreInsight: 'The unopened package was a malfunctioning parachute, and he arrived via free-fall from the sky.',
+    quickQuestions: [
+      '✈️ Did he jump or fall from an aircraft in the sky?',
+      '🪂 Was the unopened package in his hands a parachute?',
+      '☠️ Was he the victim of a homicide or poisoning?',
+      '🏜️ Did he walk across the desert ground while alive?',
+      '☀️ Did extreme heat or thirst cause his death?'
+    ],
     hints: [
       'Pay attention to how he arrived in the middle of the desert with zero ground tracks.',
       'The package in his hands was intended to save his life.',
@@ -329,6 +377,13 @@ export const LATERAL_CHALLENGES: LateralChallenge[] = [
     scenario: 'A man living alone woke up in the middle of the night, walked to the hallway, turned off a switch, and peacefully went back to sleep. The next morning, news headlines reported that hundreds of people had died. The man wept with horror and guilt. What happened?',
     solution: 'The man was a lighthouse keeper. Half-asleep, he mistakenly flipped the main beacon switch off. In the pitch darkness, a large passenger ship struck the jagged offshore reef and sank.',
     coreInsight: 'He was a lighthouse keeper who inadvertently switched off the navigational beacon.',
+    quickQuestions: [
+      '🗼 Was the man employed as a lighthouse keeper?',
+      '🚢 Did an ocean ship crash into rocks because of the darkness?',
+      '⚡ Did turning off the switch cut off power to a hospital?',
+      '💣 Was this an intentional act of terror or sabotage?',
+      '🌧️ Did bad stormy weather play a role?'
+    ],
     hints: [
       'Consider the man\'s unique profession and where he lived.',
       'The switch controlled a vital signal.',
@@ -369,6 +424,13 @@ export const LATERAL_CHALLENGES: LateralChallenge[] = [
     scenario: 'A man lives on the 30th floor of a luxury high-rise. Every morning, he takes the elevator all the way down to the ground floor and walks to work. In the evening, if it is a sunny day or if he is alone, he takes the elevator to the 20th floor and walks up the stairs the rest of the 10 flights. If it is raining or someone else is in the elevator, he rides all the way to the 30th floor. Why?',
     solution: 'The man is a person with dwarfism (of short stature). He can only physically reach up to the button for the 20th floor. On rainy days, he uses his umbrella to push the button for the 30th floor. When someone else is in the elevator, he asks them to press 30 for him.',
     coreInsight: 'His physical height prevents him from reaching higher elevator buttons unless he has an umbrella or an elevator companion.',
+    quickQuestions: [
+      '📏 Is the man of short physical stature (dwarfism)?',
+      '☂️ Does an umbrella allow him to physically reach the 30th-floor button?',
+      '👥 Does he ask other passengers in the elevator for help?',
+      '🏃 Does he walk the 10 flights of stairs for cardiovascular exercise?',
+      '👻 Is the elevator mechanically malfunctioning or haunted?'
+    ],
     hints: [
       'He doesn\'t walk 10 flights of stairs for exercise.',
       'Notice the difference between a rainy day (carrying an umbrella) vs a sunny day.',
@@ -409,6 +471,13 @@ export const LATERAL_CHALLENGES: LateralChallenge[] = [
     scenario: 'Deep in the snowy wilderness on a jagged mountain peak sits a cabin. Inside the cabin, thirty people are found dead. There are no signs of a struggle, no blood, no poisons, no weapons, no fire, and no contagious disease. How did they all die?',
     solution: 'It was a plane crash. The "cabin" is the passenger cabin of a commercial airliner that crashed into the mountain during a blizzard.',
     coreInsight: 'The word "cabin" referred to an airplane cabin, not a wooden log cabin.',
+    quickQuestions: [
+      '✈️ Was the cabin actually the passenger cabin of a crashed airliner?',
+      '💥 Did all 30 victims die upon high-speed physical impact?',
+      '🪵 Was this a wooden residential log cabin in the woods?',
+      '🥶 Did they freeze to death or suffocate from carbon monoxide?',
+      '☠️ Did they enter into a deliberate suicide pact?'
+    ],
     hints: [
       'Challenge your assumption about what kind of "cabin" this is.',
       'All thirty people died at the exact same split-second.',
@@ -449,6 +518,13 @@ export const LATERAL_CHALLENGES: LateralChallenge[] = [
     scenario: 'Two colleagues visit a restaurant on a scorching summer afternoon and both order identical glasses of iced tea. Person A is parched and downs three glasses in under ninety seconds. Person B sips her single glass leisurely over forty-five minutes. Person B suddenly collapses and dies from lethal poison. Person A suffers no symptoms whatsoever. How?',
     solution: 'The poison was frozen inside the ice cubes. Person A drank so fast that the ice cubes did not have time to melt and release the toxin into the liquid. Person B let her ice melt over 45 minutes, releasing the lethal dose into her drink.',
     coreInsight: 'The poison was encased in the ice cubes, which only dissolved over time.',
+    quickQuestions: [
+      '🧊 Was the poison frozen solid inside the ice cubes?',
+      '⚡ Did Person A drink so fast that the ice cubes never melted?',
+      '🍷 Was the poison applied to the lip of Person B\'s glass?',
+      '💉 Did Person A have an existing biological immunity or antidote?',
+      '🍋 Was the poison in the lemon garnish or sugar?'
+    ],
     hints: [
       'Focus on the physical state of the beverage components over time.',
       'Both drinks came from the exact same pitcher.',
@@ -539,6 +615,17 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
         ]
       }
     ],
+    quickPros: [
+      '⚡ 2-byte compact binary header minimizes mobile carrier data costs',
+      '📡 QoS 0 allows loss-tolerant dropping of transient coordinates in tunnels',
+      '💾 Client-side SQLite ring buffer safely stores pings during disconnection',
+      '🔄 Native Last-Will-and-Testament (LWT) pinpoints network dropouts instantly'
+    ],
+    quickCons: [
+      '🏢 Requires operating stateful clustered broker infrastructure (EMQX/VerneMQ)',
+      '⚡ Mass reconnection stampede risk when 10,000 drivers exit tunnels together',
+      '📱 Mobile OS aggressive background socket termination requires custom keep-alive'
+    ],
     evaluationCriteria: [
       'Bandwidth Overhead & Mobile Data Consumption',
       'Connection Recovery & Thundering Herd Resilience',
@@ -607,6 +694,16 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
         ]
       }
     ],
+    quickPros: [
+      '🎨 60-120fps local optimistic rendering with zero waiting for server ACKs',
+      '📦 Hierarchical Last-Write-Wins (LWW) tree keeps browser memory under 150MB',
+      '🔒 Ephemeral bounding box locking prevents simultaneous conflicting dragging'
+    ],
+    quickCons: [
+      '🗑️ Historical tombstone accumulation requires background compaction',
+      '⏱️ Clock skew on client devices requires hybrid logical clocks (HLC)',
+      '🌐 Network partitions require deterministic timestamp reconciliation'
+    ],
     evaluationCriteria: [
       'Local FPS & Latency Invariance',
       'Memory Footprint & Garbage Collection / Tombstones',
@@ -660,6 +757,15 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
           'Snapshot management and event schema evolution (upcasters) require significant engineering rigor.'
         ]
       }
+    ],
+    quickPros: [
+      '📜 Complete mathematical immutability via append-only journal postings',
+      '⚡ 100k+ TPS throughput by sharding accounts to single-threaded memory queues',
+      '🕰️ Native point-in-time audit replay across any microsecond in ledger history'
+    ],
+    quickCons: [
+      '📊 Read model query projections experience slight eventual consistency catch-up',
+      '🔄 Requires strict event schema versioning and upcaster management for mutations'
     ],
     evaluationCriteria: [
       'Audit Compliance & Immutability',

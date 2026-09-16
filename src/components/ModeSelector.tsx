@@ -1,62 +1,66 @@
 import React from 'react';
-import { Calculator, Compass, Layers, ArrowRight, ShieldAlert, Terminal } from 'lucide-react';
+import { Calculator, Compass, Layers, ArrowRight, Zap, Terminal } from 'lucide-react';
 import { playTick, playChime } from '../utils/audio';
 
 interface ModeSelectorProps {
-  onSelectMode: (mode: 'fermi' | 'lateral' | 'architecture') => void;
+  onSelectMode: (mode: 'fermi' | 'lateral' | 'architecture' | 'blitz') => void;
   onOpenPhilosophy: () => void;
 }
 
 export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpenPhilosophy }) => {
   return (
-    <div className="space-y-12 py-6">
+    <div className="space-y-10 py-4 animate-fadeIn">
       
-      {/* Hero Problem Statement & Mission Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-white to-slate-50 border border-slate-200/80 p-8 sm:p-12 shadow-card">
-        <div className="max-w-3xl space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/70 text-amber-800 text-xs font-semibold">
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-            <span>The AI Cognitive Atrophy Warning</span>
+      {/* 1. Quick Play Hero Banner: 3-MINUTE COGNITIVE BLITZ */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-500 p-7 sm:p-10 text-white shadow-2xl">
+        <div className="relative z-10 max-w-2xl space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-amber-200 text-xs font-black uppercase tracking-wider">
+            <Zap className="w-3.5 h-3.5 text-yellow-300 fill-yellow-300 animate-pulse" />
+            <span>Recommended Daily Workout</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
-            Stop delegating your thinking to AI. <span className="text-indigo-600">Train your mind daily.</span>
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+            ⚡ 3-Minute Cognitive Blitz
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            When calculators arrived, we stopped doing mental arithmetic. Today, as generative AI drafts our sentences and solves our problems, we risk losing the neural reflexes for first-principles deduction.
+          <p className="text-sm sm:text-base text-white/90 font-medium leading-relaxed">
+            Short on time? Play 3 rapid-fire 60s rounds back-to-back: <strong>1 Fermi Drill</strong> + <strong>1 Lateral Riddle</strong> + <strong>1 Architecture Showdown</strong>. Earn massive Brain Points!
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <button
-              onClick={() => { playChime(); onSelectMode('fermi'); }}
-              className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 group"
+              onClick={() => { playChime(); onSelectMode('blitz'); }}
+              className="btn-game px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm uppercase tracking-wider shadow-xl flex items-center gap-2"
             >
-              <span>Start Daily Workout</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <Zap className="w-4 h-4 fill-slate-950" />
+              <span>Start 3-Min Blitz Now</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => { playTick(); onOpenPhilosophy(); }}
-              className="px-5 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-200 transition-all flex items-center gap-2"
+              className="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs backdrop-blur-md border border-white/20 transition-all"
             >
-              <span>Read the Manifesto</span>
+              Why BrainGym Matters
             </button>
           </div>
         </div>
 
-        {/* Decorative Grid Accent */}
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-[0.03] pointer-events-none bg-[radial-gradient(#4f46e5_1px,transparent_1px)] [background-size:16px_16px]" />
+        {/* Playful Floating Accents */}
+        <div className="absolute -right-8 -bottom-10 w-64 h-64 rounded-full bg-pink-400/20 blur-3xl pointer-events-none" />
+        <div className="absolute right-12 top-6 hidden lg:block text-8xl opacity-15 select-none font-mono">
+          🧠⚡
+        </div>
       </div>
 
-      {/* The 3 Core Disciplines Grid */}
+      {/* 2. The 3 Mental Disciplines Grid */}
       <div>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Choose Your Mental Discipline</h2>
-            <p className="text-xs text-slate-500 font-medium">Calibrated for deep cognitive activation and zero-flattery evaluation</p>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Choose Your Mental Discipline</h2>
+            <p className="text-xs text-slate-500 font-bold">Unassisted cognitive resistance against AI atrophy</p>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-            3 Workouts Available
+          <span className="text-xs font-black px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase tracking-wider">
+            Quick Game Modes
           </span>
         </div>
 
@@ -65,34 +69,40 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
           {/* Mode 1: Fermi Speed Drills */}
           <div
             onClick={() => { playTick(); onSelectMode('fermi'); }}
-            className="group relative bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card hover:shadow-card-hover hover:border-emerald-300 transition-all cursor-pointer flex flex-col justify-between"
+            className="group relative bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200 hover:border-emerald-400 shadow-card hover:shadow-2xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-mesh-emerald"
           >
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-200">
-                <Calculator className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                  <Calculator className="w-7 h-7" />
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 uppercase tracking-wider">
+                  ~2 Mins
+                </span>
               </div>
 
               <div>
-                <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
+                <span className="text-[11px] font-black text-emerald-600 uppercase tracking-wider">
                   Quantitative Intuition
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-1 group-hover:text-emerald-600 transition-colors">
+                <h3 className="text-xl font-black text-slate-900 mt-0.5 group-hover:text-emerald-600 transition-colors">
                   Fermi Speed Drills
                 </h3>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Break down order-of-magnitude estimation challenges without search engines or calculators. Formulate assumptions and test logarithmic error margins.
+                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                  Rapid order-of-magnitude estimation without search engines. Tap quick assumption chips, test dimensional math, and beat the logarithmic arbiter!
                 </p>
               </div>
 
+              {/* Game Feature Tags */}
               <div className="pt-2 flex flex-wrap gap-1.5">
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Demographics</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Dimensional Math</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Bounds Checking</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">1-Tap Chips</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Magnitude Dials</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Factor Error</span>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
-              <span>Enter Fermi Arena</span>
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-emerald-600 group-hover:text-emerald-700">
+              <span className="uppercase tracking-wider">Play Fermi Drill</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -100,34 +110,40 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
           {/* Mode 2: Lateral Thinking Conundrums */}
           <div
             onClick={() => { playTick(); onSelectMode('lateral'); }}
-            className="group relative bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card hover:shadow-card-hover hover:border-indigo-300 transition-all cursor-pointer flex flex-col justify-between"
+            className="group relative bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200 hover:border-indigo-400 shadow-card hover:shadow-2xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-mesh-violet"
           >
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-200">
-                <Compass className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                  <Compass className="w-7 h-7" />
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 uppercase tracking-wider">
+                  ~2 Mins
+                </span>
               </div>
 
               <div>
-                <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">
+                <span className="text-[11px] font-black text-indigo-600 uppercase tracking-wider">
                   Divergent Deduction
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-1 group-hover:text-indigo-600 transition-colors">
+                <h3 className="text-xl font-black text-slate-900 mt-0.5 group-hover:text-indigo-600 transition-colors">
                   Lateral Conundrums
                 </h3>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                  Counter-intuitive mysteries where reality defies assumption. Ask targeted Yes/No questions to an AI Arbiter to narrow down the search space.
+                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                  Counter-intuitive mysteries. Tap pre-crafted Yes/No questions to eliminate invalid hypotheses or type your own to uncover the core plot twist!
                 </p>
               </div>
 
+              {/* Game Feature Tags */}
               <div className="pt-2 flex flex-wrap gap-1.5">
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Assumption Shattering</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Yes/No/Irrelevant</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Deductive Agility</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">1-Tap Inquiries</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">YES / NO / IRRELEVANT</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">Hypothesis Radar</span>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-indigo-600 group-hover:text-indigo-700">
-              <span>Enter Lateral Arena</span>
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-indigo-600 group-hover:text-indigo-700">
+              <span className="uppercase tracking-wider">Solve Conundrum</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -135,34 +151,40 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
           {/* Mode 3: Architecture Trade-off Showdowns */}
           <div
             onClick={() => { playTick(); onSelectMode('architecture'); }}
-            className="group relative bg-white rounded-2xl p-6 border border-slate-200/80 shadow-card hover:shadow-card-hover hover:border-amber-300 transition-all cursor-pointer flex flex-col justify-between"
+            className="group relative bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200 hover:border-amber-400 shadow-card hover:shadow-2xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-mesh-amber"
           >
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-200">
-                <Layers className="w-6 h-6" />
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                  <Layers className="w-7 h-7" />
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 uppercase tracking-wider">
+                  ~3 Mins
+                </span>
               </div>
 
               <div>
-                <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
+                <span className="text-[11px] font-black text-amber-600 uppercase tracking-wider">
                   Systems Synthesis
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-1 group-hover:text-amber-600 transition-colors">
+                <h3 className="text-xl font-black text-slate-900 mt-0.5 group-hover:text-amber-600 transition-colors">
                   Architecture Showdowns
                 </h3>
-                <p className="text-xs text-slate-500 mt-2 leading-relaxed">
-                  High-stakes engineering dilemmas under severe real-world constraints (intermittent 3G, hot locks, packet loss). Defend your design trade-offs.
+                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                  High-stakes engineering dilemmas with brutal real-world constraints. Pick candidate architectures, defend trade-offs with 1-click chips, and face the 5-axis judge!
                 </p>
               </div>
 
+              {/* Game Feature Tags */}
               <div className="pt-2 flex flex-wrap gap-1.5">
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">CAP & PACELC</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Failure Modes</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600">Operational Debt</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">3-Pattern Battle</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">Failure Stampedes</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">5-Axis Radar</span>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-amber-600 group-hover:text-amber-700">
-              <span>Enter Showdown Arena</span>
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-amber-600 group-hover:text-amber-700">
+              <span className="uppercase tracking-wider">Enter Showdown</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
@@ -170,25 +192,23 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
         </div>
       </div>
 
-      {/* Terminal CLI Callout Banner */}
-      <div className="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-elevation">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+      {/* Terminal CLI Banner */}
+      <div className="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xl border border-slate-800">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-black text-emerald-400 uppercase tracking-wider">
             <Terminal className="w-4 h-4" />
-            <span>Dual-Mode CLI Architecture</span>
+            <span>Terminal Workout Engine</span>
           </div>
-          <h3 className="text-lg sm:text-xl font-bold">
-            Prefer keyboard-driven resistance training in your terminal?
+          <h3 className="text-lg sm:text-xl font-black">
+            Prefer keyboard-driven training in your developer terminal?
           </h3>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-xl">
-            BrainGym bundles an interactive local CLI engine so you can train your brain between commits without leaving your command line.
+          <p className="text-xs text-slate-400 max-w-xl">
+            BrainGym is packaged with a local CLI engine for quick workouts between commits without opening a browser.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="px-4 py-2.5 rounded-lg bg-slate-800 border border-slate-700 font-mono text-xs text-emerald-400 select-all">
-            npm run cli
-          </div>
+        <div className="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 font-mono text-xs text-emerald-400 font-bold select-all">
+          npm run cli
         </div>
       </div>
 
