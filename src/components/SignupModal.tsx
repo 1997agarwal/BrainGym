@@ -41,7 +41,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ onComplete }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-indigo-950/40 backdrop-blur-md animate-fadeIn">
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-10 border-2 border-indigo-200 shadow-2xl relative space-y-6">
         
         {/* Header with Trophy & Callout */}
@@ -79,7 +79,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ onComplete }) => {
                   onClick={() => { playTick(); setAvatar(em); }}
                   className={`w-10 h-10 rounded-2xl text-xl flex items-center justify-center transition-all ${
                     avatar === em
-                      ? 'bg-indigo-600 text-white shadow-md scale-110 ring-2 ring-indigo-400'
+                      ? 'bg-gradient-to-tr from-indigo-600 to-pink-500 text-white shadow-md scale-110 ring-2 ring-indigo-400'
                       : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -128,21 +128,33 @@ export const SignupModal: React.FC<SignupModalProps> = ({ onComplete }) => {
               Favorite Workout Track:
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {TOPIC_OPTIONS.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => { playTick(); setTopic(t.id); }}
-                  className={`p-2.5 rounded-2xl text-left text-xs font-bold transition-all border ${
-                    topic === t.id
-                      ? 'bg-indigo-50 border-indigo-500 text-indigo-900 shadow-sm ring-1 ring-indigo-400'
-                      : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700'
-                  }`}
-                >
-                  <div className="font-black">{t.label}</div>
-                  <div className="text-[10px] text-slate-500 font-normal truncate">{t.description}</div>
-                </button>
-              ))}
+              {TOPIC_OPTIONS.map((t) => {
+                const isSelected = topic === t.id;
+                let activeColorClass = 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-md ring-2 ring-indigo-300 border-transparent';
+                if (t.id === 'tech') activeColorClass = 'bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-500 text-white shadow-lg ring-2 ring-cyan-300 border-transparent';
+                else if (t.id === 'space') activeColorClass = 'bg-gradient-to-tr from-fuchsia-600 via-pink-600 to-amber-400 text-white shadow-lg ring-2 ring-pink-300 border-transparent';
+                else if (t.id === 'everyday') activeColorClass = 'bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-lg ring-2 ring-emerald-300 border-transparent';
+                else if (t.id === 'riddles') activeColorClass = 'bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 text-white shadow-lg ring-2 ring-rose-300 border-transparent';
+                else if (t.id === 'business') activeColorClass = 'bg-gradient-to-tr from-amber-400 via-orange-500 to-rose-500 text-white shadow-lg ring-2 ring-amber-300 border-transparent';
+
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => { playTick(); setTopic(t.id); }}
+                    className={`p-3 rounded-2xl text-left text-xs font-bold transition-all border-2 ${
+                      isSelected
+                        ? `${activeColorClass} transform -translate-y-0.5`
+                        : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <div className="font-black text-sm">{t.label}</div>
+                    <div className={`text-[10px] truncate ${isSelected ? 'text-white/90 font-medium' : 'text-slate-500 font-normal'}`}>
+                      {t.description}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

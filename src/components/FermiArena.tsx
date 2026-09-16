@@ -265,9 +265,9 @@ export const FermiArena: React.FC<FermiArenaProps> = ({
               <button
                 type="button"
                 onClick={handleRefineAndRetry}
-                className="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
+                className="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
               >
-                <RefreshCw className="w-4 h-4 text-emerald-400" />
+                <RefreshCw className="w-4 h-4 text-white" />
                 <span>Refine Assumptions & Recalculate</span>
               </button>
             )}
@@ -385,7 +385,7 @@ export const FermiArena: React.FC<FermiArenaProps> = ({
               <button
                 type="button"
                 onClick={() => addAssumption()}
-                className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
@@ -416,7 +416,7 @@ export const FermiArena: React.FC<FermiArenaProps> = ({
                   }}
                   className={`px-3.5 py-2 rounded-xl font-mono text-xs font-black transition-all ${
                     estimateValue === val.toString()
-                      ? 'bg-slate-900 text-white shadow-md ring-2 ring-emerald-500'
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md ring-2 ring-emerald-400'
                       : 'bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700'
                   }`}
                 >

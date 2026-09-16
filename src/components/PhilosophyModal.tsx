@@ -8,7 +8,7 @@ interface PhilosophyModalProps {
 
 export const PhilosophyModal: React.FC<PhilosophyModalProps> = ({ onClose }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-indigo-950/40 backdrop-blur-md animate-fadeIn">
       <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-10 border border-slate-200 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
         
         {/* Close Button */}
@@ -82,7 +82,7 @@ export const PhilosophyModal: React.FC<PhilosophyModalProps> = ({ onClose }) => 
 
           <button
             onClick={() => { playTick(); onClose(); }}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-all"
+            className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-black shadow-md transition-all uppercase tracking-wider"
           >
             Train Now
           </button>

@@ -274,9 +274,9 @@ export const ArchitectureArena: React.FC<ArchitectureArenaProps> = ({
               <button
                 type="button"
                 onClick={handleRefineDefense}
-                className="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
+                className="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
               >
-                <RefreshCw className="w-4 h-4 text-amber-400" />
+                <RefreshCw className="w-4 h-4 text-slate-950" />
                 <span>Refine Rationale & Mitigations</span>
               </button>
             )}
@@ -404,7 +404,7 @@ export const ArchitectureArena: React.FC<ArchitectureArenaProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAddPro()}
-                  className="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold"
+                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -469,7 +469,7 @@ export const ArchitectureArena: React.FC<ArchitectureArenaProps> = ({
                 <button
                   type="button"
                   onClick={() => handleAddCon()}
-                  className="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold"
+                  className="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold shadow-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>

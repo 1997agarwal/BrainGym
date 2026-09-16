@@ -164,21 +164,43 @@ export const LevelMap: React.FC<LevelMapProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {TOPIC_OPTIONS.map((topic) => {
             const isSelected = activeTopic.toLowerCase() === topic.id.toLowerCase();
+            
+            // Bright, dopamine-rich themes per category
+            let activeColorClass = 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg ring-2 ring-indigo-300 transform -translate-y-1';
+            let inactiveHover = 'hover:bg-indigo-50 hover:border-indigo-300';
+            
+            if (topic.id === 'tech') {
+              activeColorClass = 'bg-gradient-to-tr from-indigo-600 via-purple-600 to-cyan-500 text-white shadow-xl ring-2 ring-cyan-300 transform -translate-y-1';
+              inactiveHover = 'hover:bg-indigo-50 hover:border-indigo-300';
+            } else if (topic.id === 'space') {
+              activeColorClass = 'bg-gradient-to-tr from-fuchsia-600 via-pink-600 to-amber-400 text-white shadow-xl ring-2 ring-pink-300 transform -translate-y-1';
+              inactiveHover = 'hover:bg-pink-50 hover:border-pink-300';
+            } else if (topic.id === 'everyday') {
+              activeColorClass = 'bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-500 text-white shadow-xl ring-2 ring-emerald-300 transform -translate-y-1';
+              inactiveHover = 'hover:bg-emerald-50 hover:border-emerald-300';
+            } else if (topic.id === 'riddles') {
+              activeColorClass = 'bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 text-white shadow-xl ring-2 ring-rose-300 transform -translate-y-1';
+              inactiveHover = 'hover:bg-rose-50 hover:border-rose-300';
+            } else if (topic.id === 'business') {
+              activeColorClass = 'bg-gradient-to-tr from-amber-400 via-orange-500 to-rose-500 text-white shadow-xl ring-2 ring-amber-300 transform -translate-y-1';
+              inactiveHover = 'hover:bg-amber-50 hover:border-amber-300';
+            }
+
             return (
               <button
                 key={topic.id}
                 onClick={() => handleTopicChange(topic.id)}
-                className={`px-3 py-2.5 rounded-2xl text-xs font-black transition-all flex flex-col items-center justify-center gap-1 border-2 ${
+                className={`px-3 py-3 rounded-2xl text-xs font-black transition-all duration-200 flex flex-col items-center justify-center gap-1.5 border-2 ${
                   isSelected
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-md transform -translate-y-0.5'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    ? `${activeColorClass} border-transparent`
+                    : `bg-white text-slate-700 border-slate-200 ${inactiveHover} hover:shadow-sm`
                 }`}
               >
-                <span className="text-sm">{topic.label.split(' ')[0]}</span>
-                <span className="text-[10px] truncate max-w-full">
+                <span className="text-base">{topic.label.split(' ')[0]}</span>
+                <span className="text-[11px] font-black truncate max-w-full">
                   {topic.label.split(' ').slice(1).join(' ')}
                 </span>
               </button>
@@ -233,10 +255,10 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                     {/* Current Player Avatar Indicator */}
                     {isCurrent && (
                       <div className="absolute -top-10 left-1/2 -translate-x-1/2 flex flex-col items-center animate-bounce z-20 pointer-events-none">
-                        <div className="px-2.5 py-0.5 rounded-full bg-slate-900 text-white font-black text-[10px] shadow-md uppercase tracking-wider whitespace-nowrap">
+                        <div className="px-3 py-1 rounded-full bg-gradient-to-r from-violet-600 via-pink-500 to-amber-400 text-white font-black text-[10px] shadow-lg uppercase tracking-wider whitespace-nowrap ring-2 ring-white">
                           {userProfile.avatar} You Are Here
                         </div>
-                        <div className="w-2 h-2 bg-slate-900 rotate-45 -mt-1" />
+                        <div className="w-2.5 h-2.5 bg-pink-500 rotate-45 -mt-1 shadow-sm" />
                       </div>
                     )}
 
@@ -260,10 +282,10 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                       }`}
                     >
                       {/* Discipline Icon Pill */}
-                      <div className="absolute -top-2.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-slate-900 text-white shadow-sm flex items-center gap-1">
-                        {level.discipline === 'fermi' && <Calculator className="w-2.5 h-2.5 text-emerald-400" />}
-                        {level.discipline === 'lateral' && <Compass className="w-2.5 h-2.5 text-indigo-400" />}
-                        {level.discipline === 'architecture' && <Layers className="w-2.5 h-2.5 text-amber-400" />}
+                      <div className="absolute -top-2.5 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 text-white shadow-md flex items-center gap-1 ring-1 ring-white/40">
+                        {level.discipline === 'fermi' && <Calculator className="w-2.5 h-2.5 text-emerald-300" />}
+                        {level.discipline === 'lateral' && <Compass className="w-2.5 h-2.5 text-indigo-300" />}
+                        {level.discipline === 'architecture' && <Layers className="w-2.5 h-2.5 text-amber-300" />}
                         <span>Lv {level.levelNumber}</span>
                       </div>
 

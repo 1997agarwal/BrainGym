@@ -308,7 +308,7 @@ export const App: React.FC = () => {
 
       {/* 5-Drill Daily Workout Complete Accomplishment Modal */}
       {showGoalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-indigo-950/40 backdrop-blur-md animate-fadeIn">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border-4 border-amber-400 shadow-2xl space-y-6 text-center animate-scaleUp">
             <div className="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-tr from-amber-400 to-emerald-500 text-white text-4xl flex items-center justify-center shadow-xl animate-bounce">
               🧠
@@ -346,7 +346,7 @@ export const App: React.FC = () => {
                 playTick();
                 setShowGoalModal(false);
               }}
-              className="btn-game w-full py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-wider shadow-lg flex items-center justify-center gap-2"
+              className="btn-game w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black text-sm uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 hover:opacity-95"
             >
               <span>Keep Training or Explore Levels</span>
               <ArrowRight className="w-4 h-4" />

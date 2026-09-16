@@ -193,21 +193,21 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
       </div>
 
       {/* Terminal CLI Banner */}
-      <div className="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xl border border-slate-800">
+      <div className="rounded-3xl bg-gradient-to-r from-violet-600 via-indigo-600 to-cyan-600 text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-xl border border-white/20">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2 text-xs font-black text-emerald-400 uppercase tracking-wider">
-            <Terminal className="w-4 h-4" />
+          <div className="flex items-center gap-2 text-xs font-black text-amber-300 uppercase tracking-wider">
+            <Terminal className="w-4 h-4 text-amber-300" />
             <span>Terminal Workout Engine</span>
           </div>
-          <h3 className="text-lg sm:text-xl font-black">
+          <h3 className="text-lg sm:text-xl font-black text-white">
             Prefer keyboard-driven training in your developer terminal?
           </h3>
-          <p className="text-xs text-slate-400 max-w-xl">
+          <p className="text-xs text-white/90 max-w-xl">
             BrainGym is packaged with a local CLI engine for quick workouts between commits without opening a browser.
           </p>
         </div>
 
-        <div className="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 font-mono text-xs text-emerald-400 font-bold select-all">
+        <div className="px-4 py-2.5 rounded-xl bg-black/25 backdrop-blur-md border border-white/30 font-mono text-xs text-amber-300 font-bold select-all">
           npm run cli
         </div>
       </div>

@@ -40,7 +40,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onResetCo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-indigo-950/40 backdrop-blur-md animate-fadeIn">
       <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 shadow-2xl relative space-y-6">
         
         {/* Close Button */}
@@ -161,7 +161,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onResetCo
             </span>
             <button
               type="submit"
-              className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-colors"
+              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-black flex items-center gap-1 shadow-sm transition-all"
             >
               {savedStatus ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : null}
               <span>{savedStatus ? 'Saved!' : 'Save Key'}</span>

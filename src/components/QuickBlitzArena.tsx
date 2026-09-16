@@ -199,7 +199,7 @@ export const QuickBlitzArena: React.FC<QuickBlitzArenaProps> = ({ onBack, onFini
                   }}
                   className={`px-4 py-2.5 rounded-xl font-mono text-xs font-black transition-all ${
                     fermiEstimate === val.toString()
-                      ? 'bg-slate-900 text-white shadow-md ring-2 ring-emerald-500'
+                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md ring-2 ring-emerald-400'
                       : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                   }`}
                 >
@@ -462,7 +462,7 @@ export const QuickBlitzArena: React.FC<QuickBlitzArenaProps> = ({ onBack, onFini
           <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
             <button
               onClick={() => onFinishBlitz(totalScore, earnedBP)}
-              className="btn-game px-8 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm uppercase tracking-wider"
+              className="btn-game px-8 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-pink-500 hover:from-violet-500 hover:to-pink-400 text-white font-black text-sm uppercase tracking-wider shadow-lg"
             >
               Return to Arena Hub
             </button>

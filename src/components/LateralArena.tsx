@@ -276,9 +276,9 @@ export const LateralArena: React.FC<LateralArenaProps> = ({
               <button
                 type="button"
                 onClick={handleRefineHypothesis}
-                className="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
+                className="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 shadow-md"
               >
-                <RefreshCw className="w-4 h-4 text-indigo-400" />
+                <RefreshCw className="w-4 h-4 text-white" />
                 <span>Refine Hypothesis & Inquire More</span>
               </button>
             )}
