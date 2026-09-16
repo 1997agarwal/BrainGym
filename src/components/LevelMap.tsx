@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { getLevelsForTopic, GameLevel } from '../data/challenges';
 import { UserProfile, TOPIC_OPTIONS, updateUserTopic, DAILY_WORKOUT_GOAL } from '../services/storage';
 import { playTick, playChime } from '../utils/audio';
-import { Lock, Star, Calculator, Compass, Layers, Zap, Trophy, Play, Check, Flame, Award } from 'lucide-react';
+import { Lock, Star, Calculator, Compass, Layers, Zap, Trophy, Play, Check, Flame, Award, ShieldAlert, Brain } from 'lucide-react';
 
 interface LevelMapProps {
   userProfile: UserProfile;
@@ -286,6 +286,8 @@ export const LevelMap: React.FC<LevelMapProps> = ({
                         {level.discipline === 'fermi' && <Calculator className="w-2.5 h-2.5 text-emerald-300" />}
                         {level.discipline === 'lateral' && <Compass className="w-2.5 h-2.5 text-indigo-300" />}
                         {level.discipline === 'architecture' && <Layers className="w-2.5 h-2.5 text-amber-300" />}
+                        {level.discipline === 'hunter' && <ShieldAlert className="w-2.5 h-2.5 text-pink-300" />}
+                        {level.discipline === 'memory' && <Brain className="w-2.5 h-2.5 text-cyan-300" />}
                         <span>Lv {level.levelNumber}</span>
                       </div>
 

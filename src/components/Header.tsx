@@ -4,8 +4,8 @@ import { getAudioMuted, setAudioMuted, playTick } from '../utils/audio';
 import { UserProfile } from '../services/storage';
 
 interface HeaderProps {
-  currentMode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter';
-  onSelectMode: (mode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter') => void;
+  currentMode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter' | 'memory';
+  onSelectMode: (mode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter' | 'memory') => void;
   onOpenPhilosophy: () => void;
   onOpenSettings: () => void;
   onOpenLeaderboard: () => void;
@@ -151,6 +151,16 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             🕵️ Hunter
+          </button>
+          <button
+            onClick={() => { playTick(); onSelectMode('memory'); }}
+            className={`px-3 py-1.5 text-xs font-black rounded-lg transition-all ${
+              currentMode === 'memory'
+                ? 'bg-gradient-to-r from-cyan-600 to-indigo-600 text-white shadow-sm'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            🏰 Memory
           </button>
         </div>
 

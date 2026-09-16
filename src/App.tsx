@@ -7,6 +7,7 @@ import { LateralArena } from './components/LateralArena';
 import { ArchitectureArena } from './components/ArchitectureArena';
 import { QuickBlitzArena } from './components/QuickBlitzArena';
 import { HallucinationHunterArena } from './components/HallucinationHunterArena';
+import { MemoryFortressArena } from './components/MemoryFortressArena';
 import { ScoreModal } from './components/ScoreModal';
 import { PhilosophyModal } from './components/PhilosophyModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -20,7 +21,7 @@ import { Brain, Flame, ArrowRight } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
-  const [currentMode, setCurrentMode] = useState<'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter'>('map');
+  const [currentMode, setCurrentMode] = useState<'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter' | 'memory'>('map');
   const [activeLevel, setActiveLevel] = useState<GameLevel | null>(null);
 
   // Modals
@@ -61,6 +62,10 @@ export const App: React.FC = () => {
       setCurrentMode('lateral');
     } else if (level.discipline === 'architecture') {
       setCurrentMode('architecture');
+    } else if (level.discipline === 'hunter') {
+      setCurrentMode('hunter');
+    } else if (level.discipline === 'memory') {
+      setCurrentMode('memory');
     }
   };
 
@@ -133,18 +138,54 @@ export const App: React.FC = () => {
 
   const handleHunterCompleted = (earnedBP: number, _title: string) => {
     if (currentUser) {
-      const todayCount = (currentUser.todayWorkoutCount || 0) + 1;
-      const updated = {
-        ...currentUser,
-        brainPoints: currentUser.brainPoints + earnedBP,
-        todayWorkoutCount: todayCount
-      };
-      saveUserProfile(updated);
-      setCurrentUser(updated);
+      if (activeLevel) {
+        const { profile, goalJustReached } = recordLevelCompletion(activeLevel.levelNumber, 100, earnedBP);
+        setCurrentUser({ ...profile });
+        if (goalJustReached) {
+          playFanfare();
+          setShowGoalModal(true);
+        }
+      } else {
+        const todayCount = (currentUser.todayWorkoutCount || 0) + 1;
+        const updated = {
+          ...currentUser,
+          brainPoints: currentUser.brainPoints + earnedBP,
+          todayWorkoutCount: todayCount
+        };
+        saveUserProfile(updated);
+        setCurrentUser(updated);
 
-      if (todayCount >= DAILY_WORKOUT_GOAL && (currentUser.todayWorkoutCount || 0) < DAILY_WORKOUT_GOAL) {
-        playFanfare();
-        setShowGoalModal(true);
+        if (todayCount >= DAILY_WORKOUT_GOAL && (currentUser.todayWorkoutCount || 0) < DAILY_WORKOUT_GOAL) {
+          playFanfare();
+          setShowGoalModal(true);
+        }
+      }
+    }
+  };
+
+  const handleMemoryCompleted = (earnedBP: number, _title: string) => {
+    if (currentUser) {
+      if (activeLevel) {
+        const { profile, goalJustReached } = recordLevelCompletion(activeLevel.levelNumber, 100, earnedBP);
+        setCurrentUser({ ...profile });
+        if (goalJustReached) {
+          playFanfare();
+          setShowGoalModal(true);
+        }
+      } else {
+        const todayCount = (currentUser.todayWorkoutCount || 0) + 1;
+        const updated = {
+          ...currentUser,
+          brainPoints: currentUser.brainPoints + earnedBP,
+          todayWorkoutCount: todayCount
+        };
+        saveUserProfile(updated);
+        setCurrentUser(updated);
+
+        if (todayCount >= DAILY_WORKOUT_GOAL && (currentUser.todayWorkoutCount || 0) < DAILY_WORKOUT_GOAL) {
+          playFanfare();
+          setShowGoalModal(true);
+        }
       }
     }
   };
@@ -188,6 +229,7 @@ export const App: React.FC = () => {
               else if (mode === 'lateral') setCurrentMode('lateral');
               else if (mode === 'architecture') setCurrentMode('architecture');
               else if (mode === 'hunter') setCurrentMode('hunter');
+              else if (mode === 'memory') setCurrentMode('memory');
             }}
             onOpenPhilosophy={() => setShowPhilosophy(true)}
           />
@@ -236,6 +278,17 @@ export const App: React.FC = () => {
           <HallucinationHunterArena
             onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
             onCompleted={handleHunterCompleted}
+            initialChallengeId={activeLevel?.challengeId}
+            topic={currentUser?.preferredTopic}
+          />
+        )}
+
+        {/* View 8: The Memory Fortress */}
+        {currentMode === 'memory' && (
+          <MemoryFortressArena
+            onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
+            onCompleted={handleMemoryCompleted}
+            initialChallengeId={activeLevel?.challengeId}
             topic={currentUser?.preferredTopic}
           />
         )}

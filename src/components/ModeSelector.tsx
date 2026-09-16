@@ -1,9 +1,9 @@
 import React from 'react';
-import { Calculator, Compass, Layers, ArrowRight, Zap, Terminal, ShieldAlert } from 'lucide-react';
+import { Calculator, Compass, Layers, ArrowRight, Zap, Terminal, ShieldAlert, Brain } from 'lucide-react';
 import { playTick, playChime } from '../utils/audio';
 
 interface ModeSelectorProps {
-  onSelectMode: (mode: 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter') => void;
+  onSelectMode: (mode: 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter' | 'memory') => void;
   onOpenPhilosophy: () => void;
 }
 
@@ -64,7 +64,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
           {/* Mode 1: Fermi Speed Drills */}
           <div
@@ -226,6 +226,47 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
 
             <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-fuchsia-600 group-hover:text-fuchsia-700">
               <span className="uppercase tracking-wider">Hunt Hallucinations</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+          {/* Mode 5: The Memory Fortress */}
+          <div
+            onClick={() => { playTick(); onSelectMode('memory'); }}
+            className="group relative bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200 hover:border-cyan-400 shadow-card hover:shadow-2xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-gradient-to-b from-white via-cyan-50/20 to-white"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500 via-teal-500 to-indigo-600 text-white flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                  <Brain className="w-7 h-7" />
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900 uppercase tracking-wider">
+                  ~2 Mins
+                </span>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-black text-cyan-600 uppercase tracking-wider">
+                  Working Memory & Loci
+                </span>
+                <h3 className="text-xl font-black text-slate-900 mt-0.5 group-hover:text-cyan-600 transition-colors">
+                  The Memory Fortress
+                </h3>
+                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                  Combat digital amnesia! Flash-memorize spatial architecture grids and execution sequences. Train the hippocampus using ancient Method of Loci mnemonics.
+                </p>
+              </div>
+
+              {/* Game Feature Tags */}
+              <div className="pt-2 flex flex-wrap gap-1.5">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200">4x4 Spatial Matrix</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200">Quantum Pipelines</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-cyan-50 text-cyan-800 border border-cyan-200">Memory Palaces</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-cyan-600 group-hover:text-cyan-700">
+              <span className="uppercase tracking-wider">Enter Fortress</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>
