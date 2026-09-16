@@ -1,24 +1,20 @@
-<div align="center">
+# BrainGym 🧠
 
-# 🧠 BrainGym
+<p align="center">
+  <b>Daily Mental Resistance Training to Counteract AI-Induced Cognitive Atrophy.</b>
+</p>
 
-### Daily Mental Resistance Training to Counteract AI-Induced Cognitive Atrophy
+<p align="center">
+  <a href="https://1997agarwal.github.io/BrainGym"><img src="https://img.shields.io/badge/Live_Demo-Play_BrainGym-success?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo"></a>
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![React 18](https://img.shields.io/badge/React-18.3-61dafb.svg?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![Vite 6](https://img.shields.io/badge/Vite-6.2-646cff.svg?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8.svg?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6.svg?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Deploy](https://img.shields.io/badge/Deploy-GitHub%20Pages-22c55e.svg?style=flat-square&logo=github-pages&logoColor=white)](https://1997agarwal.github.io/BrainGym)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
-
-<br/>
-
-👉 **[🚀 PLAY THE LIVE ARENA (100% IN-BROWSER)](https://1997agarwal.github.io/BrainGym)** 👈
-
-*No account or API key required. Instant play with offline algorithmic judges.*
-
-</div>
+<p align="center">
+  <a href="https://1997agarwal.github.io/BrainGym"><img src="https://img.shields.io/badge/Live_Demo-Online-brightgreen.svg?logo=githubpages&logoColor=white" alt="Live Demo"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT"></a>
+  <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-Dual--Mode_Hybrid-orange.svg" alt="Dual-Mode Hybrid"></a>
+  <a href="#typescript"><img src="https://img.shields.io/badge/TypeScript-Ready-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-v1.0.0-purple.svg" alt="Roadmap"></a>
+</p>
 
 ---
 
@@ -74,6 +70,16 @@ When you delegate every sentence curation, every back-of-the-envelope estimation
 - **Example**: *"REST vs. GraphQL vs. WebSockets under intermittent 3G connectivity with 50,000 concurrent delivery riders."*
 - **The Workout**: Weigh protocol overhead against failure modes, battery drain, backpressure, and operational complexity.
 - **The Arbiter**: Evaluates your trade-off analysis across a 5-dimension radar (Scalability, Fault Tolerance, Latency, Operational Cost, and Synthesis).
+
+### 4. 🔍 The Hallucination Hunter *(Cognitive Scalpel & Logic Audits)*
+- **The Challenge**: Auditing subtle, deceptive factual errors and mathematical sleights of hand in generated AI responses.
+- **The Workout**: Inspect claims with a cognitive scalpel. Identify hallucinated citations, inverted causality, and statistical fallacies.
+- **The Arbiter**: Rewards rapid identification of logical fallacies and penalizes false positives.
+
+### 5. 🏰 The Memory Fortress *(Working Memory & Spatial Recall)*
+- **The Challenge**: Multi-stage working memory tests and spatial sequence retention under high cognitive load.
+- **The Workout**: Retain, manipulate, and reconstruct multi-variable states without writing anything down.
+- **The Progression**: Integrated into a **15-Level Journey Map** rewarding consistency, streak retention, and cognitive XP.
 
 ---
 
@@ -151,14 +157,49 @@ npm run cli
 
 ---
 
-## 🧑‍💻 Author
+## 📂 Repository Structure
 
-**Harshit Agarwal**
-- GitHub: [@1997agarwal](https://github.com/1997agarwal)
-- Email: [agarwal.harshit97@gmail.com](mailto:agarwal.harshit97@gmail.com)
+```
+BrainGym/
+├── .github/workflows/
+│   └── deploy.yml            # Automated GitHub Pages CI/CD
+├── bin/
+│   └── braingym.mjs          # Standalone Terminal CLI Engine
+├── src/                      # React 18 Web Arena
+│   ├── App.tsx               # Arena Orchestrator & View Switcher
+│   ├── components/
+│   │   ├── FermiArena.tsx    # Order-of-magnitude estimation arena
+│   │   ├── LateralArena.tsx  # Yes/No deduction inquiry state machine
+│   │   ├── ArchitectureArena.tsx # 5-dimension system design radar
+│   │   ├── HallucinationHunterArena.tsx # AI error audit scalpel
+│   │   ├── MemoryFortressArena.tsx # Spatial working memory grid
+│   │   ├── LevelMap.tsx      # 15-Level cognitive journey
+│   │   ├── Header.tsx        # Streak, XP & navigation top bar
+│   │   └── ModeSelector.tsx  # Workout selection dashboard
+│   ├── data/
+│   │   └── challenges.ts     # Curated drills & benchmark datasets
+│   └── utils/
+│       └── audio.ts          # Procedural Web Audio synthesizer
+└── index.html                # 2026 Light Theme HTML entry
+```
+
+---
+
+## 👤 Author
+
+**Harshit Agarwal**  
+*AI Product Manager & 0-to-1 Systems Builder*  
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-181717?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/1997agarwal)
+[![X](https://img.shields.io/badge/X-Follow_%401997agarwal-181717?style=flat-square&logo=x&logoColor=white)](https://x.com/1997agarwal)
+[![GitHub](https://img.shields.io/badge/GitHub-Explore_Repos-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/1997agarwal)
+[![Email](https://img.shields.io/badge/Email-Get_in_Touch-181717?style=flat-square&logo=gmail&logoColor=white)](mailto:agarwal.harshit97@gmail.com)
+
+- **GitHub:** [@1997agarwal](https://github.com/1997agarwal)  
+- **LinkedIn:** [1997agarwal](https://www.linkedin.com/in/1997agarwal)  
+- **X (Twitter):** [@1997agarwal](https://x.com/1997agarwal)  
 
 ---
 
 ## 📄 License
-
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the [MIT License](LICENSE).
