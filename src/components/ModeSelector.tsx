@@ -1,9 +1,9 @@
 import React from 'react';
-import { Calculator, Compass, Layers, ArrowRight, Zap, Terminal } from 'lucide-react';
+import { Calculator, Compass, Layers, ArrowRight, Zap, Terminal, ShieldAlert } from 'lucide-react';
 import { playTick, playChime } from '../utils/audio';
 
 interface ModeSelectorProps {
-  onSelectMode: (mode: 'fermi' | 'lateral' | 'architecture' | 'blitz') => void;
+  onSelectMode: (mode: 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter') => void;
   onOpenPhilosophy: () => void;
 }
 
@@ -64,7 +64,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 
           {/* Mode 1: Fermi Speed Drills */}
           <div
@@ -185,6 +185,47 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ onSelectMode, onOpen
 
             <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-amber-600 group-hover:text-amber-700">
               <span className="uppercase tracking-wider">Enter Showdown</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </div>
+          </div>
+
+          {/* Mode 4: The Hallucination Hunter */}
+          <div
+            onClick={() => { playTick(); onSelectMode('hunter'); }}
+            className="group relative bg-white rounded-3xl p-6 sm:p-7 border-2 border-slate-200 hover:border-fuchsia-400 shadow-card hover:shadow-2xl transition-all cursor-pointer flex flex-col justify-between overflow-hidden bg-gradient-to-b from-white via-fuchsia-50/20 to-white"
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-fuchsia-600 via-pink-500 to-rose-500 text-white flex items-center justify-center shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform">
+                  <ShieldAlert className="w-7 h-7" />
+                </div>
+                <span className="text-[10px] font-black px-2.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-900 uppercase tracking-wider">
+                  ~2 Mins
+                </span>
+              </div>
+
+              <div>
+                <span className="text-[11px] font-black text-fuchsia-600 uppercase tracking-wider">
+                  Critical Skepticism
+                </span>
+                <h3 className="text-xl font-black text-slate-900 mt-0.5 group-hover:text-fuchsia-600 transition-colors">
+                  Hallucination Hunter
+                </h3>
+                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                  Catch subtle, confident AI hallucinations hidden inside realistic code and technical explanations. Use the Cognitive Scalpel to deconstruct false premises!
+                </p>
+              </div>
+
+              {/* Game Feature Tags */}
+              <div className="pt-2 flex flex-wrap gap-1.5">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200">Cognitive Scalpel</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200">Deconstruct LLMs</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200">Socratic Antidote</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-black text-fuchsia-600 group-hover:text-fuchsia-700">
+              <span className="uppercase tracking-wider">Hunt Hallucinations</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </div>

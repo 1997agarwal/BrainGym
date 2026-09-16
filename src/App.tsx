@@ -6,6 +6,7 @@ import { FermiArena } from './components/FermiArena';
 import { LateralArena } from './components/LateralArena';
 import { ArchitectureArena } from './components/ArchitectureArena';
 import { QuickBlitzArena } from './components/QuickBlitzArena';
+import { HallucinationHunterArena } from './components/HallucinationHunterArena';
 import { ScoreModal } from './components/ScoreModal';
 import { PhilosophyModal } from './components/PhilosophyModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -19,7 +20,7 @@ import { Brain, Flame, ArrowRight } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
-  const [currentMode, setCurrentMode] = useState<'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz'>('map');
+  const [currentMode, setCurrentMode] = useState<'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter'>('map');
   const [activeLevel, setActiveLevel] = useState<GameLevel | null>(null);
 
   // Modals
@@ -130,6 +131,24 @@ export const App: React.FC = () => {
     setCurrentMode('map');
   };
 
+  const handleHunterCompleted = (earnedBP: number, _title: string) => {
+    if (currentUser) {
+      const todayCount = (currentUser.todayWorkoutCount || 0) + 1;
+      const updated = {
+        ...currentUser,
+        brainPoints: currentUser.brainPoints + earnedBP,
+        todayWorkoutCount: todayCount
+      };
+      saveUserProfile(updated);
+      setCurrentUser(updated);
+
+      if (todayCount >= DAILY_WORKOUT_GOAL && (currentUser.todayWorkoutCount || 0) < DAILY_WORKOUT_GOAL) {
+        playFanfare();
+        setShowGoalModal(true);
+      }
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-indigo-500 selection:text-white">
       
@@ -168,6 +187,7 @@ export const App: React.FC = () => {
               else if (mode === 'fermi') setCurrentMode('fermi');
               else if (mode === 'lateral') setCurrentMode('lateral');
               else if (mode === 'architecture') setCurrentMode('architecture');
+              else if (mode === 'hunter') setCurrentMode('hunter');
             }}
             onOpenPhilosophy={() => setShowPhilosophy(true)}
           />
@@ -208,6 +228,15 @@ export const App: React.FC = () => {
             onCompleted={handleArchitectureCompleted}
             challengeId={activeLevel?.challengeId}
             levelNumber={activeLevel?.levelNumber}
+          />
+        )}
+
+        {/* View 7: Hallucination Hunter */}
+        {currentMode === 'hunter' && (
+          <HallucinationHunterArena
+            onBack={() => { setActiveLevel(null); setCurrentMode('map'); }}
+            onCompleted={handleHunterCompleted}
+            topic={currentUser?.preferredTopic}
           />
         )}
       </main>

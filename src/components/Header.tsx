@@ -4,8 +4,8 @@ import { getAudioMuted, setAudioMuted, playTick } from '../utils/audio';
 import { UserProfile } from '../services/storage';
 
 interface HeaderProps {
-  currentMode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz';
-  onSelectMode: (mode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz') => void;
+  currentMode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter';
+  onSelectMode: (mode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz' | 'hunter') => void;
   onOpenPhilosophy: () => void;
   onOpenSettings: () => void;
   onOpenLeaderboard: () => void;
@@ -141,6 +141,16 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             ⚡ Blitz
+          </button>
+          <button
+            onClick={() => { playTick(); onSelectMode('hunter'); }}
+            className={`px-3 py-1.5 text-xs font-black rounded-lg transition-all ${
+              currentMode === 'hunter'
+                ? 'bg-gradient-to-r from-fuchsia-600 to-rose-500 text-white shadow-sm'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            🕵️ Hunter
           </button>
         </div>
 
