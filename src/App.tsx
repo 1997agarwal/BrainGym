@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from 'react';
+import { Header } from './components/Header';
+import { ModeSelector } from './components/ModeSelector';
+import { FermiArena } from './components/FermiArena';
+import { LateralArena } from './components/LateralArena';
+import { ArchitectureArena } from './components/ArchitectureArena';
+import { ScoreModal } from './components/ScoreModal';
+import { PhilosophyModal } from './components/PhilosophyModal';
+import { SettingsModal } from './components/SettingsModal';
+import { FermiChallenge, LateralChallenge, ArchitectureChallenge } from './data/challenges';
+import { FermiEvaluationResult, LateralFinalResult, ArchitectureEvaluationResult } from './services/evaluator';
+import { playTick } from './utils/audio';
+import { Brain } from 'lucide-react';
+
+export const App: React.FC = () => {
+  const [currentMode, setCurrentMode] = useState<'menu' | 'fermi' | 'lateral' | 'architecture'>('menu');
+  const [completedCount, setCompletedCount] = useState<number>(0);
+
+  // Modals state
+  const [showPhilosophy, setShowPhilosophy] = useState<boolean>(false);
+  const [showSettings, setShowSettings] = useState<boolean>(false);
+  const [activeScoreModal, setActiveScoreModal] = useState<{
+    mode: 'fermi' | 'lateral' | 'architecture';
+    result: FermiEvaluationResult | LateralFinalResult | ArchitectureEvaluationResult;
+    title: string;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('braingym_completed_count');
+      if (stored) {
+        setCompletedCount(parseInt(stored, 10) || 0);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const recordCompletion = () => {
+    const next = completedCount + 1;
+    setCompletedCount(next);
+    try {
+      localStorage.setItem('braingym_completed_count', next.toString());
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleFermiCompleted = (result: FermiEvaluationResult, challenge: FermiChallenge) => {
+    recordCompletion();
+    setActiveScoreModal({
+      mode: 'fermi',
+      result,
+      title: challenge.title
+    });
+  };
+
+  const handleLateralCompleted = (result: LateralFinalResult, challenge: LateralChallenge) => {
+    recordCompletion();
+    setActiveScoreModal({
+      mode: 'lateral',
+      result,
+      title: challenge.title
+    });
+  };
+
+  const handleArchitectureCompleted = (result: ArchitectureEvaluationResult, challenge: ArchitectureChallenge) => {
+    recordCompletion();
+    setActiveScoreModal({
+      mode: 'architecture',
+      result,
+      title: challenge.title
+    });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-indigo-500 selection:text-white">
+      
+      {/* Top Fixed / Sticky Navigation */}
+      <Header
+        currentMode={currentMode}
+        onSelectMode={(mode) => setCurrentMode(mode)}
+        onOpenPhilosophy={() => setShowPhilosophy(true)}
+        onOpenSettings={() => setShowSettings(true)}
+        completedCount={completedCount}
+      />
+
+      {/* Main Interactive Stage */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {currentMode === 'menu' && (
+          <ModeSelector
+            onSelectMode={(mode) => setCurrentMode(mode)}
+            onOpenPhilosophy={() => setShowPhilosophy(true)}
+          />
+        )}
+
+        {currentMode === 'fermi' && (
+          <FermiArena
+            onBack={() => setCurrentMode('menu')}
+            onCompleted={handleFermiCompleted}
+          />
+        )}
+
+        {currentMode === 'lateral' && (
+          <LateralArena
+            onBack={() => setCurrentMode('menu')}
+            onCompleted={handleLateralCompleted}
+          />
+        )}
+
+        {currentMode === 'architecture' && (
+          <ArchitectureArena
+            onBack={() => setCurrentMode('menu')}
+            onCompleted={handleArchitectureCompleted}
+          />
+        )}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-200/80 bg-white/70 py-8 mt-12 transition-all">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="flex items-center gap-2">
+            <Brain className="w-4 h-4 text-indigo-600" />
+            <span className="font-semibold text-slate-800">BrainGym</span>
+            <span>— The open-source cognitive resistance arena.</span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => { playTick(); setShowPhilosophy(true); }}
+              className="hover:text-indigo-600 transition-colors"
+            >
+              The Manifesto
+            </button>
+            <span>•</span>
+            <a
+              href="https://github.com/1997agarwal/BrainGym"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-900 transition-colors flex items-center gap-1"
+            >
+              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+              </svg>
+              <span>GitHub</span>
+            </a>
+            <span>•</span>
+            <span>
+              Crafted by <a href="https://github.com/1997agarwal" target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-700 hover:text-indigo-600">Harshit Agarwal</a>
+            </span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Modals */}
+      {showPhilosophy && (
+        <PhilosophyModal onClose={() => setShowPhilosophy(false)} />
+      )}
+
+      {showSettings && (
+        <SettingsModal
+          onClose={() => setShowSettings(false)}
+          onResetCompleted={() => {
+            setCompletedCount(0);
+            localStorage.setItem('braingym_completed_count', '0');
+          }}
+        />
+      )}
+
+      {activeScoreModal && (
+        <ScoreModal
+          mode={activeScoreModal.mode}
+          result={activeScoreModal.result}
+          challengeTitle={activeScoreModal.title}
+          onClose={() => setActiveScoreModal(null)}
+          onNextChallenge={() => {
+            setActiveScoreModal(null);
+          }}
+        />
+      )}
+
+    </div>
+  );
+};
+
+export default App;
