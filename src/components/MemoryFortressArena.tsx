@@ -7,7 +7,7 @@ import {
   MemoryChallenge, 
   MemoryItem, 
   getMemoryChallenges, 
-  getMemoryById 
+  MEMORY_CHALLENGES 
 } from '../data/memoryChallenges';
 import { playTick, playChime, playFanfare, playBuzzer } from '../utils/audio';
 
@@ -30,12 +30,26 @@ export const MemoryFortressArena: React.FC<MemoryFortressArenaProps> = ({
   onBack,
   onCompleted,
   initialChallengeId,
-  topic = 'tech'
+  topic = 'everyday'
 }) => {
-  const [challengeList, setChallengeList] = useState<MemoryChallenge[]>([]);
-  const [currentChallengeIndex, setCurrentChallengeIndex] = useState<number>(0);
+  const [challengeList, setChallengeList] = useState<MemoryChallenge[]>(() => {
+    const list = getMemoryChallenges(topic);
+    return list.length > 0 ? list : MEMORY_CHALLENGES;
+  });
+  const [currentChallengeIndex, setCurrentChallengeIndex] = useState<number>(() => {
+    const list = getMemoryChallenges(topic);
+    const activeList = list.length > 0 ? list : MEMORY_CHALLENGES;
+    if (initialChallengeId) {
+      const idx = activeList.findIndex(c => c.id === initialChallengeId);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  });
+
+  const currentChallenge = challengeList[currentChallengeIndex] || MEMORY_CHALLENGES[0];
+
   const [phase, setPhase] = useState<ArenaPhase>('briefing');
-  const [memorizeCountdown, setMemorizeCountdown] = useState<number>(3.5);
+  const [memorizeCountdown, setMemorizeCountdown] = useState<number>(() => currentChallenge.exposureTimeSeconds || 3.5);
   
   // Recall state
   const [selectedInventoryItem, setSelectedInventoryItem] = useState<MemoryItem | null>(null);
@@ -50,19 +64,20 @@ export const MemoryFortressArena: React.FC<MemoryFortressArenaProps> = ({
 
   useEffect(() => {
     const list = getMemoryChallenges(topic);
-    setChallengeList(list);
+    const activeList = list.length > 0 ? list : MEMORY_CHALLENGES;
+    setChallengeList(activeList);
 
     let startIdx = 0;
     if (initialChallengeId) {
-      const idx = list.findIndex(c => c.id === initialChallengeId);
+      const idx = activeList.findIndex(c => c.id === initialChallengeId);
       if (idx >= 0) startIdx = idx;
     }
     setCurrentChallengeIndex(startIdx);
-    resetChallenge(list[startIdx]);
+    resetChallenge(activeList[startIdx]);
   }, [topic, initialChallengeId]);
 
   const resetChallenge = (challenge?: MemoryChallenge) => {
-    const active = challenge || challengeList[currentChallengeIndex];
+    const active = challenge || challengeList[currentChallengeIndex] || MEMORY_CHALLENGES[0];
     if (!active) return;
 
     if (timerRef.current) clearInterval(timerRef.current);
@@ -80,8 +95,6 @@ export const MemoryFortressArena: React.FC<MemoryFortressArenaProps> = ({
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
-
-  const currentChallenge = challengeList[currentChallengeIndex] || getMemoryById('tech_topology_matrix')!;
 
   const startMemorization = () => {
     playChime();

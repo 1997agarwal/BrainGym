@@ -68,12 +68,13 @@ export const QuickBlitzArena: React.FC<QuickBlitzArenaProps> = ({ onBack, onFini
       setRound(3);
       setTimeLeft(60);
     } else if (round === 3) {
+      const currentOpt = arch.options.find(o => o.id === selectedArchId) || arch.options[0];
       const res = evaluateArchitecture(
         selectedArchId,
-        'Rapid Blitz Defense for MQTT QoS',
-        archPros.length > 0 ? archPros : ['High throughput'],
-        archCons.length > 0 ? archCons : ['Broker complexity'],
-        'Exponential backoff mitigation',
+        'Rapid Blitz Trade-Off Defense',
+        archPros.length > 0 ? archPros : [currentOpt.corePros[0] || 'Better flow'],
+        archCons.length > 0 ? archCons : [currentOpt.coreCons[0] || 'Implementation overhead'],
+        'Continuous crowd monitoring & buffer management',
         arch
       );
       setArchResult(res);

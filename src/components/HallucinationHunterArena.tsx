@@ -7,7 +7,7 @@ import {
 import { 
   HallucinationChallenge, 
   getHallucinationChallenges, 
-  getHallucinationById 
+  HALLUCINATION_CHALLENGES 
 } from '../data/hallucinations';
 import { playTick, playChime, playFanfare, playBuzzer } from '../utils/audio';
 
@@ -22,36 +22,52 @@ export const HallucinationHunterArena: React.FC<HallucinationHunterArenaProps> =
   onBack,
   onCompleted,
   initialChallengeId,
-  topic = 'tech'
+  topic = 'everyday'
 }) => {
-  // 1. Pick challenge
-  const [challengeList, setChallengeList] = useState<HallucinationChallenge[]>([]);
-  const [currentChallengeIndex, setCurrentChallengeIndex] = useState<number>(0);
+  // 1. Pick challenge safely
+  const [challengeList, setChallengeList] = useState<HallucinationChallenge[]>(() => {
+    const list = getHallucinationChallenges(topic);
+    return list.length > 0 ? list : HALLUCINATION_CHALLENGES;
+  });
+
+  const [currentChallengeIndex, setCurrentChallengeIndex] = useState<number>(() => {
+    const list = getHallucinationChallenges(topic);
+    const activeList = list.length > 0 ? list : HALLUCINATION_CHALLENGES;
+    if (initialChallengeId) {
+      const idx = activeList.findIndex(c => c.id === initialChallengeId);
+      if (idx >= 0) return idx;
+    }
+    return 0;
+  });
+
+  const currentChallenge = challengeList[currentChallengeIndex] || HALLUCINATION_CHALLENGES[0];
+
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
   const [revealedHints, setRevealedHints] = useState<number>(0);
-  const [userDiagnosisCategory, setUserDiagnosisCategory] = useState<string>('api_hallucination');
+  const [userDiagnosisCategory, setUserDiagnosisCategory] = useState<string>('logic_math');
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [isCorrect, setIsCorrect] = useState<boolean>(false);
-  const [timeRemaining, setTimeRemaining] = useState<number>(75);
+  const [timeRemaining, setTimeRemaining] = useState<number>(() => currentChallenge.timeLimitSeconds || 60);
   const [earnedBP, setEarnedBP] = useState<number>(0);
 
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
     const list = getHallucinationChallenges(topic);
-    setChallengeList(list);
+    const activeList = list.length > 0 ? list : HALLUCINATION_CHALLENGES;
+    setChallengeList(activeList);
 
     let startIndex = 0;
     if (initialChallengeId) {
-      const idx = list.findIndex(c => c.id === initialChallengeId);
+      const idx = activeList.findIndex(c => c.id === initialChallengeId);
       if (idx >= 0) startIndex = idx;
     }
     setCurrentChallengeIndex(startIndex);
-    resetChallengeState(list[startIndex]);
+    resetChallengeState(activeList[startIndex]);
   }, [topic, initialChallengeId]);
 
   const resetChallengeState = (challenge?: HallucinationChallenge) => {
-    const active = challenge || challengeList[currentChallengeIndex];
+    const active = challenge || challengeList[currentChallengeIndex] || HALLUCINATION_CHALLENGES[0];
     if (!active) return;
 
     setSelectedBlockId(null);
@@ -77,8 +93,6 @@ export const HallucinationHunterArena: React.FC<HallucinationHunterArenaProps> =
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
-
-  const currentChallenge = challengeList[currentChallengeIndex] || getHallucinationById('tech_s3_atomic_rename')!;
 
   const handleRevealHint = () => {
     if (revealedHints < currentChallenge.hints.length) {
@@ -360,11 +374,11 @@ export const HallucinationHunterArena: React.FC<HallucinationHunterArenaProps> =
                 onChange={(e) => setUserDiagnosisCategory(e.target.value)}
                 className="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-400"
               >
-                <option value="api_hallucination">Non-existent API or Parameter</option>
-                <option value="physics_violation">Physics / Conservation Law Violation</option>
-                <option value="logic_math">Inverted Mathematical Formula</option>
-                <option value="shared_state">Mutable Shared State or Race Condition</option>
-                <option value="probability_axiom">False Axiom / Bayesian Fallacy</option>
+                <option value="logic_math">Incorrect Math or Calculation</option>
+                <option value="impossible_route">Invented Place or Impossible Route</option>
+                <option value="recipe_swap">Disastrous Recipe or Ratio Swap</option>
+                <option value="calendar_boundary">Calendar or Time Boundary Error</option>
+                <option value="common_sense">Common-Sense Logic Contradiction</option>
               </select>
             </div>
           </div>
