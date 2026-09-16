@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/Header';
+import { LevelMap } from './components/LevelMap';
 import { ModeSelector } from './components/ModeSelector';
 import { FermiArena } from './components/FermiArena';
 import { LateralArena } from './components/LateralArena';
@@ -8,136 +9,179 @@ import { QuickBlitzArena } from './components/QuickBlitzArena';
 import { ScoreModal } from './components/ScoreModal';
 import { PhilosophyModal } from './components/PhilosophyModal';
 import { SettingsModal } from './components/SettingsModal';
-import { FermiChallenge, LateralChallenge, ArchitectureChallenge } from './data/challenges';
+import { LeaderboardModal } from './components/LeaderboardModal';
+import { SignupModal } from './components/SignupModal';
+import { GameLevel, FermiChallenge, LateralChallenge, ArchitectureChallenge } from './data/challenges';
 import { FermiEvaluationResult, LateralFinalResult, ArchitectureEvaluationResult } from './services/evaluator';
+import { getUserProfile, recordLevelCompletion, UserProfile, saveUserProfile } from './services/storage';
 import { playTick } from './utils/audio';
 import { Brain } from 'lucide-react';
 
 export const App: React.FC = () => {
-  const [currentMode, setCurrentMode] = useState<'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz'>('menu');
-  const [completedCount, setCompletedCount] = useState<number>(0);
-  const [brainPoints, setBrainPoints] = useState<number>(100);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [currentMode, setCurrentMode] = useState<'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz'>('map');
+  const [activeLevel, setActiveLevel] = useState<GameLevel | null>(null);
 
-  // Modals state
+  // Modals
+  const [showSignup, setShowSignup] = useState<boolean>(false);
+  const [showLeaderboard, setShowLeaderboard] = useState<boolean>(false);
   const [showPhilosophy, setShowPhilosophy] = useState<boolean>(false);
   const [showSettings, setShowSettings] = useState<boolean>(false);
   const [activeScoreModal, setActiveScoreModal] = useState<{
     mode: 'fermi' | 'lateral' | 'architecture';
     result: FermiEvaluationResult | LateralFinalResult | ArchitectureEvaluationResult;
     title: string;
+    stars: number;
   } | null>(null);
 
+  // Load User Profile on Mount
   useEffect(() => {
-    try {
-      const storedCount = localStorage.getItem('braingym_completed_count');
-      if (storedCount) setCompletedCount(parseInt(storedCount, 10) || 0);
-
-      const storedBP = localStorage.getItem('braingym_brain_points');
-      if (storedBP) setBrainPoints(parseInt(storedBP, 10) || 100);
-    } catch {
-      // ignore
+    const profile = getUserProfile();
+    if (!profile) {
+      setShowSignup(true);
+    } else {
+      setCurrentUser(profile);
     }
   }, []);
 
-  const addBrainPoints = (points: number) => {
-    const nextBP = brainPoints + points;
-    setBrainPoints(nextBP);
-    try {
-      localStorage.setItem('braingym_brain_points', nextBP.toString());
-    } catch {
-      // ignore
-    }
+  const handleSignupComplete = (profile: UserProfile) => {
+    setCurrentUser(profile);
+    setShowSignup(false);
+    setCurrentMode('map');
   };
 
-  const recordCompletion = (bonusBP = 75) => {
-    const next = completedCount + 1;
-    setCompletedCount(next);
-    addBrainPoints(bonusBP);
-    try {
-      localStorage.setItem('braingym_completed_count', next.toString());
-    } catch {
-      // ignore
+  const handleSelectLevel = (level: GameLevel) => {
+    setActiveLevel(level);
+    if (level.discipline === 'fermi') {
+      setCurrentMode('fermi');
+    } else if (level.discipline === 'lateral') {
+      setCurrentMode('lateral');
+    } else if (level.discipline === 'architecture') {
+      setCurrentMode('architecture');
     }
   };
 
   const handleFermiCompleted = (result: FermiEvaluationResult, challenge: FermiChallenge) => {
-    recordCompletion(Math.max(50, result.totalScore));
+    const levelNum = activeLevel ? activeLevel.levelNumber : 1;
+    const earnedBP = Math.max(50, result.totalScore);
+    const { profile, starsAwarded } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
+    setCurrentUser({ ...profile });
+
     setActiveScoreModal({
       mode: 'fermi',
       result,
-      title: challenge.title
+      title: challenge.title,
+      stars: starsAwarded
     });
   };
 
   const handleLateralCompleted = (result: LateralFinalResult, challenge: LateralChallenge) => {
-    recordCompletion(Math.max(50, result.totalScore));
+    const levelNum = activeLevel ? activeLevel.levelNumber : 2;
+    const earnedBP = Math.max(50, result.totalScore);
+    const { profile, starsAwarded } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
+    setCurrentUser({ ...profile });
+
     setActiveScoreModal({
       mode: 'lateral',
       result,
-      title: challenge.title
+      title: challenge.title,
+      stars: starsAwarded
     });
   };
 
   const handleArchitectureCompleted = (result: ArchitectureEvaluationResult, challenge: ArchitectureChallenge) => {
-    recordCompletion(Math.max(50, result.totalScore));
+    const levelNum = activeLevel ? activeLevel.levelNumber : 5;
+    const earnedBP = Math.max(50, result.totalScore);
+    const { profile, starsAwarded } = recordLevelCompletion(levelNum, result.totalScore, earnedBP);
+    setCurrentUser({ ...profile });
+
     setActiveScoreModal({
       mode: 'architecture',
       result,
-      title: challenge.title
+      title: challenge.title,
+      stars: starsAwarded
     });
   };
 
   const handleBlitzFinished = (_score: number, earnedBP: number) => {
-    recordCompletion(earnedBP);
-    setCurrentMode('menu');
+    if (currentUser) {
+      const updated = { ...currentUser, brainPoints: currentUser.brainPoints + earnedBP };
+      saveUserProfile(updated);
+      setCurrentUser(updated);
+    }
+    setCurrentMode('map');
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-slate-900 selection:bg-indigo-500 selection:text-white">
       
-      {/* Top Fixed / Sticky Navigation */}
+      {/* Sticky Navigation Header */}
       <Header
         currentMode={currentMode}
-        onSelectMode={(mode) => setCurrentMode(mode)}
+        onSelectMode={(mode) => {
+          if (mode === 'map') setActiveLevel(null);
+          setCurrentMode(mode);
+        }}
         onOpenPhilosophy={() => setShowPhilosophy(true)}
         onOpenSettings={() => setShowSettings(true)}
-        completedCount={completedCount}
-        brainPoints={brainPoints}
+        onOpenLeaderboard={() => setShowLeaderboard(true)}
+        currentUser={currentUser}
       />
 
       {/* Main Interactive Stage */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        {/* View 1: Candy Crush Style Level Map */}
+        {currentMode === 'map' && currentUser && (
+          <LevelMap
+            userProfile={currentUser}
+            onSelectLevel={handleSelectLevel}
+            onOpenLeaderboard={() => setShowLeaderboard(true)}
+            onOpenBlitz={() => setCurrentMode('blitz')}
+          />
+        )}
+
+        {/* View 2: Free Arena Menu Hub */}
         {currentMode === 'menu' && (
           <ModeSelector
-            onSelectMode={(mode) => setCurrentMode(mode)}
+            onSelectMode={(mode) => {
+              if (mode === 'blitz') setCurrentMode('blitz');
+              else if (mode === 'fermi') setCurrentMode('fermi');
+              else if (mode === 'lateral') setCurrentMode('lateral');
+              else if (mode === 'architecture') setCurrentMode('architecture');
+            }}
             onOpenPhilosophy={() => setShowPhilosophy(true)}
           />
         )}
 
+        {/* View 3: 3-Minute Cognitive Blitz */}
         {currentMode === 'blitz' && (
           <QuickBlitzArena
-            onBack={() => setCurrentMode('menu')}
+            onBack={() => setCurrentMode('map')}
             onFinishBlitz={handleBlitzFinished}
           />
         )}
 
+        {/* View 4: Fermi Discipline */}
         {currentMode === 'fermi' && (
           <FermiArena
-            onBack={() => setCurrentMode('menu')}
+            onBack={() => setCurrentMode('map')}
             onCompleted={handleFermiCompleted}
           />
         )}
 
+        {/* View 5: Lateral Discipline */}
         {currentMode === 'lateral' && (
           <LateralArena
-            onBack={() => setCurrentMode('menu')}
+            onBack={() => setCurrentMode('map')}
             onCompleted={handleLateralCompleted}
           />
         )}
 
+        {/* View 6: Architecture Discipline */}
         {currentMode === 'architecture' && (
           <ArchitectureArena
-            onBack={() => setCurrentMode('menu')}
+            onBack={() => setCurrentMode('map')}
             onCompleted={handleArchitectureCompleted}
           />
         )}
@@ -149,10 +193,17 @@ export const App: React.FC = () => {
           <div className="flex items-center gap-2">
             <Brain className="w-4 h-4 text-indigo-600" />
             <span className="font-bold text-slate-800">BrainGym</span>
-            <span>— The open-source cognitive resistance arena.</span>
+            <span>— The daily resistance training arena against cognitive atrophy.</span>
           </div>
 
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => { playTick(); setShowLeaderboard(true); }}
+              className="hover:text-indigo-600 transition-colors font-bold"
+            >
+              Leaderboard
+            </button>
+            <span>•</span>
             <button
               onClick={() => { playTick(); setShowPhilosophy(true); }}
               className="hover:text-indigo-600 transition-colors font-bold"
@@ -179,31 +230,51 @@ export const App: React.FC = () => {
         </div>
       </footer>
 
-      {/* Modals */}
+      {/* Onboarding Signup Gate Modal */}
+      {showSignup && (
+        <SignupModal onComplete={handleSignupComplete} />
+      )}
+
+      {/* Leaderboard Modal */}
+      {showLeaderboard && (
+        <LeaderboardModal
+          onClose={() => setShowLeaderboard(false)}
+          currentUser={currentUser}
+        />
+      )}
+
+      {/* Philosophy Manifesto Modal */}
       {showPhilosophy && (
         <PhilosophyModal onClose={() => setShowPhilosophy(false)} />
       )}
 
+      {/* Settings Modal */}
       {showSettings && (
         <SettingsModal
           onClose={() => setShowSettings(false)}
           onResetCompleted={() => {
-            setCompletedCount(0);
-            setBrainPoints(100);
-            localStorage.setItem('braingym_completed_count', '0');
-            localStorage.setItem('braingym_brain_points', '100');
+            if (currentUser) {
+              const reset = { ...currentUser, brainPoints: 100, unlockedLevel: 1, levelScores: {} };
+              saveUserProfile(reset);
+              setCurrentUser(reset);
+            }
           }}
         />
       )}
 
+      {/* Level Score Modal */}
       {activeScoreModal && (
         <ScoreModal
           mode={activeScoreModal.mode}
           result={activeScoreModal.result}
           challengeTitle={activeScoreModal.title}
-          onClose={() => setActiveScoreModal(null)}
+          onClose={() => {
+            setActiveScoreModal(null);
+            setCurrentMode('map');
+          }}
           onNextChallenge={() => {
             setActiveScoreModal(null);
+            setCurrentMode('map');
           }}
         />
       )}

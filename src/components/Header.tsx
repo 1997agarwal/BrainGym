@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { Brain, Volume2, VolumeX, Settings, HelpCircle, Flame, Zap } from 'lucide-react';
-import { getAudioMuted, setAudioMuted, playTick, playChime } from '../utils/audio';
+import { Brain, Volume2, VolumeX, Settings, HelpCircle, Flame, Trophy, Map } from 'lucide-react';
+import { getAudioMuted, setAudioMuted, playTick } from '../utils/audio';
+import { UserProfile } from '../services/storage';
 
 interface HeaderProps {
-  currentMode: 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz';
-  onSelectMode: (mode: 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz') => void;
+  currentMode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz';
+  onSelectMode: (mode: 'map' | 'menu' | 'fermi' | 'lateral' | 'architecture' | 'blitz') => void;
   onOpenPhilosophy: () => void;
   onOpenSettings: () => void;
-  completedCount: number;
-  brainPoints: number;
+  onOpenLeaderboard: () => void;
+  currentUser: UserProfile | null;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -16,8 +17,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectMode,
   onOpenPhilosophy,
   onOpenSettings,
-  completedCount,
-  brainPoints
+  onOpenLeaderboard,
+  currentUser
 }) => {
   const [muted, setMutedState] = useState<boolean>(false);
 
@@ -34,7 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  // Determine Player Level based on Brain Points
+  const brainPoints = currentUser?.brainPoints || 100;
   let level = 1;
   let levelTitle = 'Synaptic Novice';
   let nextLevelBP = 200;
@@ -64,7 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
         
         {/* Brand Logo & Title */}
         <div 
-          onClick={() => { playTick(); onSelectMode('menu'); }}
+          onClick={() => { playTick(); onSelectMode('map'); }}
           className="flex items-center gap-3 cursor-pointer group select-none"
         >
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-pink-500 to-amber-400 p-[2px] shadow-md group-hover:scale-105 transition-transform duration-200">
@@ -78,11 +79,11 @@ export const Header: React.FC<HeaderProps> = ({
                 BrainGym
               </span>
               <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-0.5 rounded-full bg-gradient-to-r from-violet-500 to-pink-500 text-white uppercase tracking-wider shadow-sm">
-                Anti-Atrophy
+                Levels
               </span>
             </div>
             <p className="text-[11px] text-slate-500 font-bold hidden md:block">
-              Daily Resistance Training for the Human Mind
+              Daily Resistance Training for the Mind
             </p>
           </div>
         </div>
@@ -96,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="flex items-center gap-2 text-xs">
               <span className="font-black text-slate-900">{brainPoints} BP</span>
               <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800">
-                Lv {level} • {levelTitle}
+                Lv {currentUser?.unlockedLevel || level} • {levelTitle}
               </span>
             </div>
             <div className="w-32 h-1.5 bg-slate-200 rounded-full overflow-hidden">
@@ -108,74 +109,70 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Discipline Navigation Switcher */}
-        {currentMode !== 'menu' && (
-          <div className="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
-            <button
-              onClick={() => { playTick(); onSelectMode('menu'); }}
-              className="px-3 py-1.5 text-xs font-bold rounded-lg transition-all text-slate-600 hover:text-slate-900"
-            >
-              Hub
-            </button>
-            <button
-              onClick={() => { playTick(); onSelectMode('blitz'); }}
-              className={`px-3 py-1.5 text-xs font-black rounded-lg transition-all ${
-                currentMode === 'blitz'
-                  ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white shadow-sm'
-                  : 'text-slate-700 hover:text-slate-900'
-              }`}
-            >
-              ⚡ Blitz
-            </button>
-            <button
-              onClick={() => { playTick(); onSelectMode('fermi'); }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                currentMode === 'fermi'
-                  ? 'bg-white text-emerald-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              🧮 Fermi
-            </button>
-            <button
-              onClick={() => { playTick(); onSelectMode('lateral'); }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                currentMode === 'lateral'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              🧩 Lateral
-            </button>
-            <button
-              onClick={() => { playTick(); onSelectMode('architecture'); }}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-                currentMode === 'architecture'
-                  ? 'bg-white text-amber-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              ⚖️ Architecture
-            </button>
-          </div>
-        )}
-
-        {/* Action Controls & Quick Play */}
-        <div className="flex items-center gap-2">
-          {/* Quick Blitz Launch CTA */}
+        {/* View Mode Switcher */}
+        <div className="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
           <button
-            onClick={() => { playChime(); onSelectMode('blitz'); }}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-pink-500 hover:from-amber-500 hover:to-pink-600 text-white text-xs font-black shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
+            onClick={() => { playTick(); onSelectMode('map'); }}
+            className={`px-3 py-1.5 text-xs font-black rounded-lg transition-all flex items-center gap-1.5 ${
+              currentMode === 'map'
+                ? 'bg-white text-indigo-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
-            <Zap className="w-3.5 h-3.5" />
-            <span>Quick Blitz</span>
+            <Map className="w-3.5 h-3.5" />
+            <span>Levels Map</span>
+          </button>
+          <button
+            onClick={() => { playTick(); onSelectMode('menu'); }}
+            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
+              currentMode === 'menu'
+                ? 'bg-white text-slate-900 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            Free Arena
+          </button>
+          <button
+            onClick={() => { playTick(); onSelectMode('blitz'); }}
+            className={`px-3 py-1.5 text-xs font-black rounded-lg transition-all ${
+              currentMode === 'blitz'
+                ? 'bg-gradient-to-r from-amber-400 to-pink-500 text-white shadow-sm'
+                : 'text-slate-700 hover:text-slate-900'
+            }`}
+          >
+            ⚡ Blitz
+          </button>
+        </div>
+
+        {/* Action Controls & Leaderboard */}
+        <div className="flex items-center gap-2">
+          {/* Leaderboard Trigger */}
+          <button
+            onClick={() => { playTick(); onOpenLeaderboard(); }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition-all transform hover:-translate-y-0.5"
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Leaderboard</span>
           </button>
 
           {/* Daily Streak Flame */}
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-xs font-black">
+          <div 
+            title="Daily Workout Streak"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-50 border border-orange-200 text-orange-700 text-xs font-black"
+          >
             <Flame className="w-4 h-4 text-orange-500 fill-orange-500 animate-bounce" />
-            <span>{completedCount}</span>
+            <span>{currentUser?.streakCount || 1}d</span>
           </div>
+
+          {/* Current User Avatar */}
+          {currentUser && (
+            <div 
+              title={`${currentUser.username} (${currentUser.preferredTopic})`}
+              className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-lg select-none"
+            >
+              {currentUser.avatar || '🧠'}
+            </div>
+          )}
 
           {/* Sound Toggle */}
           <button
@@ -198,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Settings Trigger */}
           <button
             onClick={() => { playTick(); onOpenSettings(); }}
-            title="Settings & Optional BYOK AI Key"
+            title="Settings & BYOK AI Key"
             className="w-9 h-9 flex items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
           >
             <Settings className="w-4 h-4 text-slate-700" />

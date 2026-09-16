@@ -777,3 +777,172 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
     antiPattern: 'Updating a customer balance with `UPDATE accounts SET balance = balance - amount WHERE id = ?` in an unversioned relational table. A single lost update or concurrency race destroys ledger parity and violates federal banking audit compliance.'
   }
 ];
+
+export interface GameLevel {
+  levelNumber: number;
+  worldNumber: 1 | 2 | 3;
+  worldName: string;
+  discipline: 'fermi' | 'lateral' | 'architecture';
+  challengeId: string;
+  title: string;
+  shortDesc: string;
+  difficultyBadge: 'Warmup' | 'Standard' | 'Hardcore' | 'Boss';
+}
+
+export const GAME_LEVELS: GameLevel[] = [
+  // World 1: The Synaptic Spark (Warm-ups & Confidence Boosters)
+  {
+    levelNumber: 1,
+    worldNumber: 1,
+    worldName: 'World 1: The Synaptic Spark',
+    discipline: 'fermi',
+    challengeId: 'tokyo-morning-coffee',
+    title: 'Tokyo Morning Rush',
+    shortDesc: 'Warm-up estimation of daily morning coffee intake in Greater Tokyo',
+    difficultyBadge: 'Warmup'
+  },
+  {
+    levelNumber: 2,
+    worldNumber: 1,
+    worldName: 'World 1: The Synaptic Spark',
+    discipline: 'lateral',
+    challengeId: 'penthouse-elevator',
+    title: 'The 10-Floor Walk',
+    shortDesc: 'Why does a man take the stairs on sunny days but the elevator when it rains?',
+    difficultyBadge: 'Warmup'
+  },
+  {
+    levelNumber: 3,
+    worldNumber: 1,
+    worldName: 'World 1: The Synaptic Spark',
+    discipline: 'fermi',
+    challengeId: 'chicago-pianos',
+    title: 'The Chicago Piano Tuners',
+    shortDesc: 'The quintessential Enrico Fermi order-of-magnitude estimation',
+    difficultyBadge: 'Standard'
+  },
+  {
+    levelNumber: 4,
+    worldNumber: 1,
+    worldName: 'World 1: The Synaptic Spark',
+    discipline: 'lateral',
+    challengeId: 'two-iced-teas',
+    title: 'The Poisoned Iced Teas',
+    shortDesc: 'Two identical drinks, one rapid drinker survives, the slow sipper dies',
+    difficultyBadge: 'Standard'
+  },
+  {
+    levelNumber: 5,
+    worldNumber: 1,
+    worldName: 'World 1: The Synaptic Spark',
+    discipline: 'architecture',
+    challengeId: 'ride-hailing-3g',
+    title: 'Fleet Telemetry under 3G',
+    shortDesc: 'Design telemetry for 50k drivers across intermittent cellular networks',
+    difficultyBadge: 'Standard'
+  },
+
+  // World 2: Divergent Labyrinth (Lateral Intuition & Speed)
+  {
+    levelNumber: 6,
+    worldNumber: 2,
+    worldName: 'World 2: Divergent Labyrinth',
+    discipline: 'lateral',
+    challengeId: 'desert-package',
+    title: 'The Desert Package',
+    shortDesc: 'A man found dead in the desert with an unopened package and no tracks',
+    difficultyBadge: 'Standard'
+  },
+  {
+    levelNumber: 7,
+    worldNumber: 2,
+    worldName: 'World 2: Divergent Labyrinth',
+    discipline: 'fermi',
+    challengeId: 'golf-balls-boeing-747',
+    title: 'Golf Balls in a 747',
+    shortDesc: 'Spherical Kepler close-packing and cabin volume calculation',
+    difficultyBadge: 'Standard'
+  },
+  {
+    levelNumber: 8,
+    worldNumber: 2,
+    worldName: 'World 2: Divergent Labyrinth',
+    discipline: 'lateral',
+    challengeId: 'lighthouse-tragedy',
+    title: 'The Midnight Switch',
+    shortDesc: 'A solitary man flips off a switch and hundreds of people perish',
+    difficultyBadge: 'Standard'
+  },
+  {
+    levelNumber: 9,
+    worldNumber: 2,
+    worldName: 'World 2: Divergent Labyrinth',
+    discipline: 'architecture',
+    challengeId: 'crdt-vs-ot-canvas',
+    title: 'Collaborative Infinite Canvas',
+    shortDesc: 'CRDT vs OT vs Ephemeral Locks for 50 concurrent designers',
+    difficultyBadge: 'Hardcore'
+  },
+  {
+    levelNumber: 10,
+    worldNumber: 2,
+    worldName: 'World 2: Divergent Labyrinth',
+    discipline: 'lateral',
+    challengeId: 'mountain-cabin',
+    title: 'The Silent Mountain Cabin',
+    shortDesc: 'Thirty people dead in a snowy summit cabin with zero violence',
+    difficultyBadge: 'Boss'
+  },
+
+  // World 3: Citadel of Systems (High-Stakes Mastery & Thermodynamics)
+  {
+    levelNumber: 11,
+    worldNumber: 3,
+    worldName: 'World 3: Citadel of Systems',
+    discipline: 'fermi',
+    challengeId: 'ai-datacenter-water',
+    title: 'AI Data Center Water Load',
+    shortDesc: 'Weekly evaporative cooling requirements for a 100MW cluster',
+    difficultyBadge: 'Hardcore'
+  },
+  {
+    levelNumber: 12,
+    worldNumber: 3,
+    worldName: 'World 3: Citadel of Systems',
+    discipline: 'architecture',
+    challengeId: 'fintech-ledger',
+    title: 'Core High-Throughput Ledger',
+    shortDesc: 'Immutable Event Sourcing vs ACID Relational Locking at 25k TPS',
+    difficultyBadge: 'Hardcore'
+  },
+  {
+    levelNumber: 13,
+    worldNumber: 3,
+    worldName: 'World 3: Citadel of Systems',
+    discipline: 'fermi',
+    challengeId: 'atlantic-aviation-fuel',
+    title: 'Transatlantic Aviation Fuel',
+    shortDesc: 'Daily metric tons of Jet-A burned over North Atlantic tracks',
+    difficultyBadge: 'Hardcore'
+  },
+  {
+    levelNumber: 14,
+    worldNumber: 3,
+    worldName: 'World 3: Citadel of Systems',
+    discipline: 'architecture',
+    challengeId: 'ride-hailing-3g',
+    title: 'Scale & Resilience Mastery',
+    shortDesc: 'Defend multi-region active-active failure modes under catastrophic partition',
+    difficultyBadge: 'Hardcore'
+  },
+  {
+    levelNumber: 15,
+    worldNumber: 3,
+    worldName: 'World 3: Citadel of Systems',
+    discipline: 'lateral',
+    challengeId: 'desert-package',
+    title: 'The Grandmaster Riddle Trial',
+    shortDesc: 'The ultimate unassisted cognitive resistance examination',
+    difficultyBadge: 'Boss'
+  }
+];

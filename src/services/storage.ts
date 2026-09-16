@@ -1,0 +1,178 @@
+export interface LevelRecord {
+  stars: number; // 0 to 3
+  score: number; // 0 to 100
+  completedAt: string;
+}
+
+export interface UserProfile {
+  username: string;
+  email?: string;
+  avatar: string;
+  preferredTopic: string;
+  brainPoints: number;
+  streakCount: number;
+  lastPlayedDate: string; // YYYY-MM-DD
+  unlockedLevel: number; // starts at 1
+  levelScores: Record<number, LevelRecord>;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  username: string;
+  avatar: string;
+  brainPoints: number;
+  level: number;
+  streak: number;
+  topic: string;
+  isCurrentPlayer?: boolean;
+}
+
+const PROFILE_KEY = 'braingym_user_profile';
+
+export const TOPIC_OPTIONS = [
+  { id: 'tech', label: '💻 Tech & AI', description: 'Algorithms, data centers, LLMs, system scale' },
+  { id: 'space', label: '🚀 Sci-Fi & Space', description: 'Aviation, planets, orbital mechanics, cosmic math' },
+  { id: 'everyday', label: '🏙️ Urban & Everyday', description: 'Cities, transit, coffee, demographics, human habits' },
+  { id: 'riddles', label: '🧩 Mind Mysteries', description: 'Lateral paradoxes, psychological twists, puzzles' },
+  { id: 'business', label: '💼 Business & Strategy', description: 'Fintech, product dilemmas, tradeoffs, startups' },
+];
+
+export const AVATAR_OPTIONS = ['🧠', '⚡', '🦉', '🚀', '🥋', '🦁', '🦊', '🦾'];
+
+function getTodayString(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getYesterdayString(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function getUserProfile(): UserProfile | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as UserProfile;
+  } catch {
+    return null;
+  }
+}
+
+export function saveUserProfile(profile: UserProfile): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    // Also sync legacy keys
+    localStorage.setItem('braingym_completed_count', Object.keys(profile.levelScores).length.toString());
+    localStorage.setItem('braingym_brain_points', profile.brainPoints.toString());
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Updates player progress after completing a level
+ */
+export function recordLevelCompletion(
+  levelNumber: number,
+  score: number,
+  earnedBP: number
+): { profile: UserProfile; starsAwarded: number; streakIncremented: boolean } {
+  let profile = getUserProfile();
+  if (!profile) {
+    profile = {
+      username: 'Player_1',
+      avatar: '🧠',
+      preferredTopic: 'tech',
+      brainPoints: 100,
+      streakCount: 1,
+      lastPlayedDate: getTodayString(),
+      unlockedLevel: 1,
+      levelScores: {}
+    };
+  }
+
+  // Calculate Stars
+  let starsAwarded = 1;
+  if (score >= 90) starsAwarded = 3;
+  else if (score >= 70) starsAwarded = 2;
+
+  // Update level progress record
+  const existingRecord = profile.levelScores[levelNumber];
+  const bestScore = existingRecord ? Math.max(existingRecord.score, score) : score;
+  const bestStars = existingRecord ? Math.max(existingRecord.stars, starsAwarded) : starsAwarded;
+
+  profile.levelScores[levelNumber] = {
+    stars: bestStars,
+    score: bestScore,
+    completedAt: new Date().toISOString()
+  };
+
+  // Unlock next level if this was the highest
+  if (levelNumber >= profile.unlockedLevel) {
+    profile.unlockedLevel = levelNumber + 1;
+  }
+
+  // Add Brain Points
+  profile.brainPoints += earnedBP;
+
+  // Streak logic
+  const today = getTodayString();
+  const yesterday = getYesterdayString();
+  let streakIncremented = false;
+
+  if (profile.lastPlayedDate === yesterday) {
+    profile.streakCount += 1;
+    profile.lastPlayedDate = today;
+    streakIncremented = true;
+  } else if (profile.lastPlayedDate !== today) {
+    profile.streakCount = 1;
+    profile.lastPlayedDate = today;
+    streakIncremented = true;
+  }
+
+  saveUserProfile(profile);
+  return { profile, starsAwarded: bestStars, streakIncremented };
+}
+
+/**
+ * Generate high-stakes realistic leaderboard with current player highlighted
+ */
+export function getLeaderboard(): LeaderboardEntry[] {
+  const profile = getUserProfile();
+  
+  // Benchmark seed competitors
+  const competitors: Omit<LeaderboardEntry, 'rank'>[] = [
+    { username: 'neuro_sage', avatar: '🦉', brainPoints: 3450, level: 12, streak: 28, topic: 'Tech & AI' },
+    { username: 'synapse_sam', avatar: '⚡', brainPoints: 2980, level: 11, streak: 21, topic: 'Mind Mysteries' },
+    { username: 'elena_arch', avatar: '🦾', brainPoints: 2620, level: 10, streak: 19, topic: 'Business & Strategy' },
+    { username: 'fermi_fanatic', avatar: '🧠', brainPoints: 2150, level: 8, streak: 14, topic: 'Urban & Everyday' },
+    { username: 'lateral_luna', avatar: '🦊', brainPoints: 1840, level: 7, streak: 12, topic: 'Sci-Fi & Space' },
+    { username: 'quantum_coder', avatar: '🚀', brainPoints: 1420, level: 6, streak: 9, topic: 'Tech & AI' },
+    { username: 'logic_lion', avatar: '🦁', brainPoints: 980, level: 4, streak: 6, topic: 'Mind Mysteries' },
+    { username: 'mindful_mark', avatar: '🥋', brainPoints: 640, level: 3, streak: 4, topic: 'Urban & Everyday' }
+  ];
+
+  if (profile) {
+    competitors.push({
+      username: profile.username,
+      avatar: profile.avatar || '🧠',
+      brainPoints: profile.brainPoints,
+      level: profile.unlockedLevel,
+      streak: profile.streakCount,
+      topic: profile.preferredTopic || 'Tech & AI',
+      isCurrentPlayer: true
+    });
+  }
+
+  // Sort descending by Brain Points
+  competitors.sort((a, b) => b.brainPoints - a.brainPoints);
+
+  return competitors.map((item, index) => ({
+    ...item,
+    rank: index + 1
+  }));
+}
