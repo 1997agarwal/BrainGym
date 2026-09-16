@@ -10,7 +10,7 @@ export interface MemoryItem {
 
 export interface MemoryChallenge {
   id: string;
-  topic: 'tech' | 'space' | 'business' | 'everyday' | 'riddles';
+  topic: 'everyday' | 'business' | 'riddles' | 'tech' | 'space';
   title: string;
   scenarioRole: string;
   difficulty: 'Warmup' | 'Standard' | 'Hardcore';
@@ -25,141 +25,117 @@ export interface MemoryChallenge {
 }
 
 export const MEMORY_CHALLENGES: MemoryChallenge[] = [
-  // 1. TECH: Distributed Microservices Topology
+  // 1. EVERYDAY: Breakfast Cafe Order Tray
   {
-    id: 'tech_topology_matrix',
-    topic: 'tech',
-    title: 'The Outage Topology Map',
-    scenarioRole: 'Staff Incident Commander mapping critical dependencies during a data-center network split',
-    difficulty: 'Standard',
+    id: 'everyday_cafe_tray',
+    topic: 'everyday',
+    title: 'The Morning Cafe Table Tray',
+    scenarioRole: 'Barista delivering a 5-item order across a 4x4 table seating layout without a notepad',
+    difficulty: 'Warmup',
     type: 'matrix',
     gridSize: 4,
     exposureTimeSeconds: 3.5,
     items: [
-      { id: 'item_gateway', label: 'API Gateway', icon: '🌐', gridX: 0, gridY: 0, sequenceOrder: 1, description: 'Edge entrypoint' },
-      { id: 'item_auth', label: 'OAuth Token Service', icon: '🔑', gridX: 2, gridY: 0, sequenceOrder: 2, description: 'Stateless session validator' },
-      { id: 'item_redis', label: 'Redis Cluster', icon: '⚡', gridX: 1, gridY: 2, sequenceOrder: 3, description: 'In-memory L2 cache' },
-      { id: 'item_kafka', label: 'Kafka Ingestion Topic', icon: '📨', gridX: 3, gridY: 2, sequenceOrder: 4, description: 'Event pipeline buffer' },
-      { id: 'item_spanner', label: 'Spanner Primary DB', icon: '🏛️', gridX: 2, gridY: 3, sequenceOrder: 5, description: 'Globally consistent ACID store' }
+      { id: 'item_coffee', label: 'Hot Espresso', icon: '☕', gridX: 0, gridY: 0, sequenceOrder: 1, description: 'Seat 1: Top-Left' },
+      { id: 'item_croissant', label: 'Almond Croissant', icon: '🥐', gridX: 2, gridY: 0, sequenceOrder: 2, description: 'Seat 2: Top-Middle' },
+      { id: 'item_juice', label: 'Fresh Orange Juice', icon: '🍊', gridX: 1, gridY: 2, sequenceOrder: 3, description: 'Seat 3: Center-Left' },
+      { id: 'item_pancakes', label: 'Maple Pancakes', icon: '🥞', gridX: 3, gridY: 2, sequenceOrder: 4, description: 'Seat 4: Center-Right' },
+      { id: 'item_donut', label: 'Glazed Donut', icon: '🍩', gridX: 2, gridY: 3, sequenceOrder: 5, description: 'Seat 5: Bottom-Center' }
     ],
     mnemonicTitle: 'Spatial Chunking & Visual Triads',
     mnemonicTechnique: 'Chunking & Geometric Anchoring',
-    mnemonicExplanation: 'Rather than trying to memorize 5 disconnected server names, group them into geometric clusters: a Top Transit Pair (Gateway at [0,0] and Auth at [2,0]) and a Bottom Triangle (Redis at [1,2], Kafka at [3,2], and DB at [2,3]). The brain processes 2 geometric chunks much faster than 5 raw coordinates.',
-    cognitiveInsight: 'Working memory in the prefrontal cortex holds only 4 items natively. Chunking into geometric patterns compresses information, preventing cognitive overflow.'
+    mnemonicExplanation: 'Group the 5 food items into two simple spatial chunks: a Top Breakfast Pair (Coffee at [0,0] and Croissant at [2,0]) and a Bottom Sweet Triangle (Juice at [1,2], Pancakes at [3,2], and Donut at [2,3]). Remembering two geometric shapes is 3x easier than 5 isolated coordinates.',
+    cognitiveInsight: 'Working memory in the prefrontal cortex naturally maxes out at 4 items. Chunking into geometric clusters compresses information, preventing digital amnesia.'
   },
 
-  // 2. TECH: Zero-Downtime Deployment Sequence
+  // 2. TRAVEL: Airport Gate Connections
   {
-    id: 'tech_canary_sequence',
-    topic: 'tech',
-    title: 'The Blue/Green Canary Pipeline',
-    scenarioRole: 'Release Lead executing a nuclear hotfix rollout without automated rollbacks',
-    difficulty: 'Warmup',
-    type: 'sequence',
-    gridSize: 4,
-    exposureTimeSeconds: 3.0,
-    items: [
-      { id: 'step_drain', label: 'Drain Connections', icon: '🛑', gridX: 0, gridY: 1, sequenceOrder: 1, description: 'Graceful TCP termination' },
-      { id: 'step_schema', label: 'Run Additive Migration', icon: '📜', gridX: 1, gridY: 1, sequenceOrder: 2, description: 'Non-breaking schema updates' },
-      { id: 'step_canary', label: 'Deploy 5% Canary', icon: '🐤', gridX: 2, gridY: 1, sequenceOrder: 3, description: 'Shadow traffic verification' },
-      { id: 'step_cutover', label: '100% Traffic Cutover', icon: '🚀', gridX: 3, gridY: 1, sequenceOrder: 4, description: 'Full traffic switch' }
-    ],
-    mnemonicTitle: 'The Narrative Hook (Story Method)',
-    mnemonicTechnique: 'Causal Story Linking',
-    mnemonicExplanation: 'Link sequential tasks into a vivid mental micro-story: "First the dam DRAINS (🛑), then the stone is WRITTEN (📜), a small CANARY is released (🐤), and finally the ROCKET launches (🚀)". A causal story bridges procedural memory and prevents sequence inversion.',
-    cognitiveInsight: 'Hippocampal episodic memory is naturally wired for causal narrative chains, transforming dry technical operations into effortless recall.'
-  },
-
-  // 3. SPACE: Orbital Trajectory Waypoints
-  {
-    id: 'space_orbital_matrix',
-    topic: 'space',
-    title: 'The Lagrange Satellite Constellation',
-    scenarioRole: 'Deep Space Navigation Director locating telemetry beacons in orbit',
-    difficulty: 'Hardcore',
-    type: 'matrix',
-    gridSize: 4,
-    exposureTimeSeconds: 4.0,
-    items: [
-      { id: 'orb_earth', label: 'Earth Low Orbit', icon: '🌍', gridX: 0, gridY: 3, sequenceOrder: 1, description: 'Departure staging' },
-      { id: 'orb_moon', label: 'Lunar Gateway', icon: '🌕', gridX: 1, gridY: 1, sequenceOrder: 2, description: 'Gravity assist anchor' },
-      { id: 'orb_l2', label: 'James Webb L2 Beacon', icon: '🔭', gridX: 3, gridY: 0, sequenceOrder: 3, description: 'Deep field observatory' },
-      { id: 'orb_relay', label: 'Deep Space Relay 4', icon: '📡', gridX: 3, gridY: 3, sequenceOrder: 4, description: 'Hyperbolic receiver' },
-      { id: 'orb_mars', label: 'Mars Insertion Node', icon: '🔴', gridX: 2, gridY: 0, sequenceOrder: 5, description: 'Atmospheric aero-braking' },
-      { id: 'orb_sun', label: 'Solar Wind Monitor', icon: '☀️', gridX: 0, gridY: 0, sequenceOrder: 6, description: 'Radiation warning sensor' }
-    ],
-    mnemonicTitle: 'The Method of Loci (Memory Palace)',
-    mnemonicTechnique: 'Spatial Grid Anchoring',
-    mnemonicExplanation: 'Anchor the grid to the 4 corners of a familiar room: Top-Left is the window (Sun ☀️), Top-Right is the ceiling telescope (L2 🔭), Bottom-Left is the door (Earth 🌍), and Bottom-Right is the desk radio (Relay 📡). The remaining items fill the hallway in between.',
-    cognitiveInsight: 'Ancient Greek orators memorized hours of speeches using the Method of Loci. By exploiting the brain\'s massive spatial navigation cortex, recall accuracy jumps by 300%.'
-  },
-
-  // 4. BUSINESS: Supply Chain Logistics Nodes
-  {
-    id: 'business_supply_matrix',
-    topic: 'business',
-    title: 'Global Supply Chain Distribution',
-    scenarioRole: 'Chief Operations Officer inspecting cold-chain fulfillment hubs under threat of disruption',
+    id: 'travel_airport_gates',
+    topic: 'everyday',
+    title: 'The International Airport Terminal',
+    scenarioRole: 'Flight attendant memorizing boarding gates across the terminal terminal board',
     difficulty: 'Standard',
     type: 'matrix',
     gridSize: 4,
     exposureTimeSeconds: 3.5,
     items: [
-      { id: 'biz_factory', label: 'Primary Foundry', icon: '🏭', gridX: 0, gridY: 2, sequenceOrder: 1, description: 'Silicon wafer fabrication' },
-      { id: 'biz_airport', label: 'Air Freight Hub', icon: '✈️', gridX: 1, gridY: 0, sequenceOrder: 2, description: 'Express cold freight' },
-      { id: 'biz_port', label: 'Deep Water Port', icon: '🚢', gridX: 3, gridY: 1, sequenceOrder: 3, description: 'Bulk container logistics' },
-      { id: 'biz_warehouse', label: 'Robotic Fulfillment', icon: '📦', gridX: 2, gridY: 3, sequenceOrder: 4, description: 'Automated picking depot' },
-      { id: 'biz_retail', label: 'Flagship Stores', icon: '🏬', gridX: 0, gridY: 0, sequenceOrder: 5, description: 'End-customer retail' }
-    ],
-    mnemonicTitle: 'Dual Coding (Visual + Phonetic)',
-    mnemonicTechnique: 'Dual Coding Association',
-    mnemonicExplanation: 'Pair each visual icon with a sound or action: Factory THUMPS at [0,2], Plane WHOOSHES at [1,0], Ship HORNS at [3,1]. Storing both acoustic and visual traces creates dual pathways in the brain, so if one memory trace fades, the other retrieves it.',
-    cognitiveInsight: 'Paivio\'s Dual Coding Theory proves that encoding information both visually and acoustically expands working memory retention by utilizing distinct brain hemispheres.'
-  },
-
-  // 5. URBAN: Critical Infrastructure Grid
-  {
-    id: 'everyday_metro_matrix',
-    topic: 'everyday',
-    title: 'Metropolitan Grid Substations',
-    scenarioRole: 'Chief Civil Engineer routing power during an extreme weather emergency',
-    difficulty: 'Warmup',
-    type: 'matrix',
-    gridSize: 4,
-    exposureTimeSeconds: 3.0,
-    items: [
-      { id: 'grid_substation', label: 'North Substation', icon: '⚡', gridX: 1, gridY: 0, sequenceOrder: 1, description: 'High voltage transformer' },
-      { id: 'grid_water', label: 'Water Treatment Plant', icon: '💧', gridX: 3, gridY: 1, sequenceOrder: 2, description: 'Municipal filtration' },
-      { id: 'grid_hospital', label: 'Central Hospital', icon: '🏥', gridX: 1, gridY: 2, sequenceOrder: 3, description: 'Emergency trauma center' },
-      { id: 'grid_metro', label: 'Metro Transit Hub', icon: '🚇', gridX: 2, gridY: 3, sequenceOrder: 4, description: 'Underground rail hub' }
+      { id: 'flight_london', label: 'London Flight', icon: '🇬🇧', gridX: 0, gridY: 1, sequenceOrder: 1, description: 'Gate A2' },
+      { id: 'flight_tokyo', label: 'Tokyo Flight', icon: '🇯🇵', gridX: 3, gridY: 0, sequenceOrder: 2, description: 'Gate B1' },
+      { id: 'flight_paris', label: 'Paris Flight', icon: '🇫🇷', gridX: 1, gridY: 3, sequenceOrder: 3, description: 'Gate C4' },
+      { id: 'flight_ny', label: 'New York Flight', icon: '🇺🇸', gridX: 3, gridY: 3, sequenceOrder: 4, description: 'Gate D4' }
     ],
     mnemonicTitle: 'Cardinal Direction Anchoring',
     mnemonicTechnique: 'Compass Point Mapping',
-    mnemonicExplanation: 'Map the grid to a compass: Power is North (⚡ at top), Water is East (💧 on right), Hospital is South-Central (🏥), and Transit is South-East (🚇). Compass mapping activates geographic orientation networks in the brain.',
-    cognitiveInsight: 'Spatial orientation and memory share the entorhinal cortex (grid cells and place cells). Grounding abstract entities into cardinal coordinates speeds recall.'
+    mnemonicExplanation: 'Map the terminal grid to compass points: Tokyo is Northeast (top-right), London is West (middle-left), Paris is South (bottom-middle), and New York is Southeast (bottom-right). Using cardinal directions taps into innate navigation networks.',
+    cognitiveInsight: 'Spatial orientation and memory share the entorhinal cortex (grid cells and place cells). Grounding items in geographic compass coordinates triggers instant spatial recall.'
   },
 
-  // 6. RIDDLES: Alchemical Sigil Sequence
+  // 3. EVERYDAY: Secret Recipe Sequence
   {
-    id: 'riddles_sigil_sequence',
+    id: 'everyday_recipe_sequence',
+    topic: 'everyday',
+    title: 'The Master Chef Sauce Steps',
+    scenarioRole: 'Cook preparing an artisan glaze step-by-step from memory during a dinner rush',
+    difficulty: 'Warmup',
+    type: 'sequence',
+    gridSize: 4,
+    exposureTimeSeconds: 3.0,
+    items: [
+      { id: 'step_butter', label: 'Melt Butter', icon: '🧈', gridX: 0, gridY: 1, sequenceOrder: 1, description: 'Step 1: Pan base' },
+      { id: 'step_garlic', label: 'Brown Garlic', icon: '🧄', gridX: 1, gridY: 1, sequenceOrder: 2, description: 'Step 2: Aromatic sizzle' },
+      { id: 'step_herbs', label: 'Chop Fresh Herbs', icon: '🌿', gridX: 2, gridY: 1, sequenceOrder: 3, description: 'Step 3: Herb infusion' },
+      { id: 'step_honey', label: 'Drizzle Wild Honey', icon: '🍯', gridX: 3, gridY: 1, sequenceOrder: 4, description: 'Step 4: Sweet reduction' }
+    ],
+    mnemonicTitle: 'Causal Story Linking (Narrative Method)',
+    mnemonicTechnique: 'Sensory Story Chain',
+    mnemonicExplanation: 'Link steps into a sensory micro-story: "First yellow BUTTER melts, then pungent GARLIC sizzles, green HERBS fall in, and golden HONEY glazes it sweet". The brain remembers sensory narrative chains with near 100% accuracy.',
+    cognitiveInsight: 'Hippocampal episodic memory is biologically built for causal stories. Turning abstract sequences into sensory story beats bypasses digital reliance.'
+  },
+
+  // 4. EVERYDAY: Supermarket Express Basket
+  {
+    id: 'everyday_grocery_basket',
+    topic: 'everyday',
+    title: 'The Supermarket Express Run',
+    scenarioRole: 'Shopper picking up 5 essential groceries without looking at a phone screen',
+    difficulty: 'Standard',
+    type: 'matrix',
+    gridSize: 4,
+    exposureTimeSeconds: 3.5,
+    items: [
+      { id: 'groc_apples', label: 'Honeycrisp Apples', icon: '🍎', gridX: 0, gridY: 0, sequenceOrder: 1, description: 'Produce section' },
+      { id: 'groc_milk', label: 'Fresh Milk', icon: '🥛', gridX: 3, gridY: 0, sequenceOrder: 2, description: 'Dairy cooler' },
+      { id: 'groc_bread', label: 'Artisan Bread', icon: '🍞', gridX: 1, gridY: 2, sequenceOrder: 3, description: 'Bakery aisle' },
+      { id: 'groc_eggs', label: 'Farm Fresh Eggs', icon: '🥚', gridX: 2, gridY: 3, sequenceOrder: 4, description: 'Egg shelf' },
+      { id: 'groc_coffee', label: 'Roasted Coffee', icon: '☕', gridX: 0, gridY: 3, sequenceOrder: 5, description: 'Coffee aisle' }
+    ],
+    mnemonicTitle: 'The Method of Loci (Memory Palace)',
+    mnemonicTechnique: 'Room Walking Technique',
+    mnemonicExplanation: 'Imagine walking into a grocery store: You immediately grab Apples at the entrance door [0,0], walk right to the cold Milk fridge [3,0], smell the Bread in the center aisle [1,2], pick up Eggs on the bottom rack [2,3], and grab Coffee at the checkout [0,3].',
+    cognitiveInsight: 'The Method of Loci is the world\'s oldest and most proven memory technique. Associating items with a walk through a physical space activates the hippocampus directly.'
+  },
+
+  // 5. APTITUDE: Rhythmic Digit & Keypad Sequence
+  {
+    id: 'aptitude_keypad_cadence',
     topic: 'riddles',
-    title: 'The Vault of Lost Sigils',
-    scenarioRole: 'Cryptographer decoding an ancient geometric cipher from memory',
+    title: 'The Rhythmic Keypad Passcode',
+    scenarioRole: 'Agent memorizing a 5-step emergency sequence using acoustic cadence',
     difficulty: 'Hardcore',
     type: 'sequence',
     gridSize: 4,
     exposureTimeSeconds: 4.0,
     items: [
-      { id: 'sigil_fire', label: 'Ignis Flame', icon: '🔥', gridX: 0, gridY: 0, sequenceOrder: 1, description: 'First elemental catalyst' },
-      { id: 'sigil_water', label: 'Aqua Depths', icon: '🌊', gridX: 2, gridY: 0, sequenceOrder: 2, description: 'Purifying solvent' },
-      { id: 'sigil_crystal', label: 'Prism Crystal', icon: '💎', gridX: 3, gridY: 2, sequenceOrder: 3, description: 'Harmonic resonance core' },
-      { id: 'sigil_wind', label: 'Zephyr Spiral', icon: '🌪️', gridX: 1, gridY: 3, sequenceOrder: 4, description: 'Dynamic acceleration vector' },
-      { id: 'sigil_key', label: 'Aether Key', icon: '🗝️', gridX: 0, gridY: 2, sequenceOrder: 5, description: 'The final vault unfastener' }
+      { id: 'key_star', label: 'Gold Star', icon: '⭐', gridX: 0, gridY: 0, sequenceOrder: 1, description: 'Step 1: First sign' },
+      { id: 'key_bell', label: 'Silver Bell', icon: '🔔', gridX: 2, gridY: 0, sequenceOrder: 2, description: 'Step 2: Chime tone' },
+      { id: 'key_gem', label: 'Emerald Gem', icon: '💎', gridX: 3, gridY: 2, sequenceOrder: 3, description: 'Step 3: Core jewel' },
+      { id: 'key_flame', label: 'Torch Flame', icon: '🔥', gridX: 1, gridY: 3, sequenceOrder: 4, description: 'Step 4: Bright light' },
+      { id: 'key_key', label: 'Brass Key', icon: '🗝️', gridX: 0, gridY: 2, sequenceOrder: 5, description: 'Step 5: Vault unlock' }
     ],
-    mnemonicTitle: 'Rhythmic Cadence & Accentuation',
-    mnemonicTechnique: 'Acoustic Rhythm Grouping',
-    mnemonicExplanation: 'Chant the sequence with a rhythmic meter: "FIRE-Water... CRYSTAL-Wind... KEY!" Grouping into a 2-2-1 acoustic beat leverages the auditory loop in working memory, allowing you to replay the cadence in your head.',
-    cognitiveInsight: 'The phonological loop is the most durable component of working memory. Rhythmic cadence prevents memory decay during distractors.'
+    mnemonicTitle: 'Phonological Cadence & Accentuation',
+    mnemonicTechnique: 'Acoustic Rhythm Chunking',
+    mnemonicExplanation: 'Chant the sequence in a 2-2-1 musical meter: "STAR-Bell... GEM-Flame... KEY!" The brain\'s phonological loop retains acoustic rhythms far longer than dry visual images alone.',
+    cognitiveInsight: 'The phonological loop in the working memory system is highly durable. Rhythm and meter insulate short-term memory against distractions.'
   }
 ];
 

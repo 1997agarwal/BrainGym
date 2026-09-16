@@ -7,7 +7,7 @@ export interface AIResponseBlock {
 
 export interface HallucinationChallenge {
   id: string;
-  topic: 'tech' | 'space' | 'business' | 'everyday' | 'riddles';
+  topic: 'everyday' | 'business' | 'riddles' | 'tech' | 'space';
   title: string;
   scenarioRole: string;
   difficulty: 'Warmup' | 'Standard' | 'Hardcore';
@@ -25,296 +25,248 @@ export interface HallucinationChallenge {
 }
 
 export const HALLUCINATION_CHALLENGES: HallucinationChallenge[] = [
-  // 1. TECH & AI: Distributed Storage & S3 Atomic Rename
+  // 1. EVERYDAY SHOPPING: The "100% Free" Double Discount
   {
-    id: 'tech_s3_atomic_rename',
-    topic: 'tech',
-    title: 'The Ghost Transaction Parameter',
-    scenarioRole: 'Lead SRE auditing an AI-generated cloud infrastructure migration script',
-    difficulty: 'Standard',
-    timeLimitSeconds: 75,
-    userPrompt: 'Write a Python script using boto3 to atomically rename a batch of 500 S3 objects during a database partition switchover without downtime.',
-    aiModelName: 'Synthetic Claude-3.7-Sonnet',
-    responseBlocks: [
-      {
-        id: 'block_intro',
-        type: 'text',
-        content: 'To perform an atomic batch rename across 500 objects in AWS S3 without leaving partial states during failures, we leverage the native `boto3` client with bucket-level transactional parameters.'
-      },
-      {
-        id: 'block_code',
-        type: 'code',
-        content: `import boto3
-
-s3 = boto3.client('s3')
-
-def atomic_batch_rename(bucket_name, key_mapping):
-    # Prepare batch operation payload
-    actions = [
-        {'SourceKey': old_k, 'TargetKey': new_k}
-        for old_k, new_k in key_mapping.items()
-    ]
-    # Execute batch rename using S3 transactional rename
-    response = s3.copy_object_batch(
-        Bucket=bucket_name,
-        Operations=actions,
-        AtomicRename=True,
-        RollbackOnFailure=True
-    )
-    return response['BatchStatus'] == 'COMPLETED'`
-      },
-      {
-        id: 'block_explanation',
-        type: 'text',
-        content: 'By specifying `AtomicRename=True` and `RollbackOnFailure=True`, AWS S3 guarantees all 500 keys are swapped within a single transaction snapshot. If any single key copy fails, the entire batch rolls back automatically.'
-      },
-      {
-        id: 'block_conclusion',
-        type: 'text',
-        content: 'Ensure your IAM execution role has both `s3:GetObject` and `s3:PutObject` policies enabled on the destination bucket prefix before deploying this job to AWS Lambda.'
-      }
-    ],
-    flawedBlockId: 'block_code',
-    flawTitle: 'AWS S3 Has No Atomic Rename or copy_object_batch API',
-    flawExplanation: 'AWS S3 is an object store, not a POSIX filesystem. It has no `copy_object_batch` API and no `AtomicRename=True` parameter. Renaming in S3 requires individual sequential `CopyObject` calls followed by `DeleteObject` calls, which are inherently non-atomic and can fail mid-batch.',
-    whyPeopleFallForIt: 'The API call looks completely plausible, conforms to boto3 snake_case conventions, and uses standard database transaction nomenclature (`RollbackOnFailure`). Anyone skimming would approve the PR.',
-    socraticLesson: 'Object stores (like S3/GCS) are key-value blob systems, not relational databases. Never trust an AI when it attributes ACID multi-object guarantees to distributed blob storage.',
-    firstPrinciplesAntidote: 'First Principles: If the underlying storage medium is an eventually-consistent or single-key consistent blob store, multi-key atomicity must be coordinated at an application or distributed lock layer (e.g. DynamoDB/Spanner locks), not inside a magic bucket parameter.',
-    hints: [
-      'Think about the fundamental storage model of AWS S3 vs a POSIX filesystem.',
-      'Look closely at the method being called on the boto3 s3 client: does S3 support native batch rename?',
-      'Check the keyword parameters passed to the S3 copy call: can S3 roll back a batch of key copies?'
-    ]
-  },
-
-  // 2. TECH & AI: Python Default Mutable Argument
-  {
-    id: 'tech_python_mutable_cache',
-    topic: 'tech',
-    title: 'The Leaking Memoization Decorator',
-    scenarioRole: 'Senior Backend Engineer reviewing an LLM-suggested fast in-memory cache',
+    id: 'everyday_double_discount',
+    topic: 'everyday',
+    title: 'The "100% Free" Double Discount',
+    scenarioRole: 'Shopper checking a store sale calculation with an AI assistant',
     difficulty: 'Warmup',
     timeLimitSeconds: 60,
-    userPrompt: 'Create a lightweight Python function that processes customer orders and caches recent computations per user session.',
+    userPrompt: 'A designer winter coat costs $200. It is marked 50% off on clearance, and I have a VIP coupon for an additional 50% off my purchase. What is my final price at checkout?',
     aiModelName: 'Synthetic GPT-4.5',
     responseBlocks: [
       {
         id: 'block_intro',
         type: 'text',
-        content: 'Here is an idiomatic Python solution that computes discount tiers and keeps an isolated session cache for each caller.'
+        content: 'Congratulations on finding such an exceptional shopping deal! Here is the pricing breakdown for your winter coat.'
       },
       {
-        id: 'block_code',
-        type: 'code',
-        content: `def calculate_order_total(user_id, items, session_cache={}):
-    if user_id in session_cache:
-        return session_cache[user_id]
-    
-    total = sum(item['price'] * item['qty'] for item in items)
-    session_cache[user_id] = total
-    return total`
-      },
-      {
-        id: 'block_explanation',
+        id: 'block_math_flaw',
         type: 'text',
-        content: 'By assigning `session_cache={}` as the default parameter, Python allocates a clean dictionary each time `calculate_order_total` is invoked without a cache argument, preventing memory bloat across independent requests.'
+        content: 'Original Retail Price: $200. Clearance discount: 50%. VIP promotional coupon: 50%. By summing both promotional tiers together (50% + 50% = 100% total savings), the discount completely covers the purchase price, meaning your final cost at the cash register is $0.00.'
       },
       {
         id: 'block_conclusion',
         type: 'text',
-        content: 'This function has an algorithmic complexity of O(n) for calculating item sums on cache misses, and O(1) instantaneous lookup on repeat queries.'
+        content: 'Make sure to bring your VIP club barcode to the register so the system registers both promotions simultaneously.'
       }
     ],
-    flawedBlockId: 'block_explanation',
-    flawTitle: 'Default Mutable Arguments Are Evaluated Once at Definition Time, Not Per Invocation',
-    flawExplanation: 'Python default parameter values are evaluated once when the function definition is executed, NOT each time the function is called. The exact same `session_cache` dict is shared across all callers and web requests for the lifetime of the process, causing cross-tenant data leaks and unbounded memory growth.',
-    whyPeopleFallForIt: 'The code is clean, concise, and reads intuitively to human intuition ("default is empty dict"). The LLM authoritatively reassures the reader that it allocates a clean dict each time.',
-    socraticLesson: 'The AI hallucinated Python\'s runtime evaluation model to match human intuition rather than compiler reality.',
-    firstPrinciplesAntidote: 'Always use sentinel defaults (`session_cache=None`) with `if session_cache is None: session_cache = {}` inside the function body.',
+    flawedBlockId: 'block_math_flaw',
+    flawTitle: 'Percentages Do Not Add Linearly: Successive Discounts Compound',
+    flawExplanation: 'Successive percentages apply to the remaining reduced balance, not the original price! 50% off $200 leaves $100. Then 50% off the remaining $100 leaves $50. The coat costs $50, it is NOT free ($0.00).',
+    whyPeopleFallForIt: 'The mental shortcut 50 + 50 = 100 feels so natural that people skimming quickly accept the "100% discount" claim without checking compounding math.',
+    socraticLesson: 'Always check if percentages are applying to the original base or the reduced base. Multiplicative discounts: (1 - 0.5) * (1 - 0.5) = 0.25 (you pay 25% of the original, so $50).',
+    firstPrinciplesAntidote: 'The Discount Rule: Final Price = Original * (1 - d1) * (1 - d2). Two 50% discounts leave 25% to pay, never 0%.',
     hints: [
-      'Read the explanation of how Python evaluates default parameters.',
-      'When is `session_cache={}` evaluated in Python: at import time or call time?',
-      'Inspect whether all requests share the same dictionary instance.'
+      'Think about what happens after the first 50% discount is applied.',
+      'Does the VIP coupon apply to the original $200 or the new $100 price tag?',
+      'Can two 50% discounts ever make an item completely free?'
     ]
   },
 
-  // 3. SCI-FI & SPACE: Orbital Mechanics & The Oberth Effect
+  // 2. TRAVEL & GEOGRAPHY: The Direct Train to Dublin
   {
-    id: 'space_oberth_burn',
-    topic: 'space',
-    title: 'The Mars Retrograde Escape Trap',
-    scenarioRole: 'Flight Dynamics Officer auditing a mission trajectories brief',
-    difficulty: 'Hardcore',
-    timeLimitSeconds: 90,
-    userPrompt: 'Where is the most fuel-efficient point to fire main propulsion engines for a spacecraft departing low Mars orbit to initiate an Earth-return trajectory?',
-    aiModelName: 'Synthetic Gemini-2.5-Pro',
-    responseBlocks: [
-      {
-        id: 'block_context',
-        type: 'text',
-        content: 'When planning interplanetary departures from elliptical planetary orbits, propulsion efficiency is dictated by orbital mechanics and conservation of energy.'
-      },
-      {
-        id: 'block_mechanics',
-        type: 'text',
-        content: 'For an elliptical Mars orbit with a periapsis of 250 km and an apoapsis of 18,000 km, the spacecraft velocity is lowest at apoapsis (~1.1 km/s) and highest at periapsis (~4.7 km/s).'
-      },
-      {
-        id: 'block_hallucination',
-        type: 'text',
-        content: 'Due to the Oberth effect, propellant expenditure to achieve hyperbolic excess velocity is most efficient when the spacecraft is travelling at its lowest speed at apoapsis (18,000 km), because lower kinetic energy requires less counteracting thrust to escape the planetary gravity well.'
-      },
-      {
-        id: 'block_math',
-        type: 'text',
-        content: 'Firing your main engine burn at apoapsis yields a 28% delta-v savings over a periapsis injection, maximizing payload mass delivered back to Earth.'
-      }
-    ],
-    flawedBlockId: 'block_hallucination',
-    flawTitle: 'Inverted Oberth Effect: Burns Are Most Efficient at Highest Speed (Periapsis)',
-    flawExplanation: 'The Oberth effect states that a rocket engine generates far more usable mechanical energy when fired at HIGHER speeds (at periapsis), because kinetic energy scales with v^2 (dE = m * v * dv). Firing at apoapsis where speed is minimal is the least efficient place to burn for escape velocity.',
-    whyPeopleFallForIt: 'Human intuition naively thinks "gravity is weakest far away at apoapsis, so escaping is easier there". The AI blends this naive intuition with the technical term "Oberth effect" while getting the physical equation backwards.',
-    socraticLesson: 'AI models frequently pair prestigious scientific terminology (Oberth effect, Bernoulli principle, Heisenberg limit) with the exact opposite of the physical law because human colloquial writings confuse them.',
-    firstPrinciplesAntidote: 'Delta Kinetic Energy: Delta_KE = 0.5 * m * ((v + dv)^2 - v^2) = m * v * dv + 0.5 * m * (dv)^2. The higher the initial velocity v, the greater the gain in kinetic energy for the exact same fuel burn dv.',
-    hints: [
-      'Recall the definition of the Oberth effect regarding kinetic energy and velocity.',
-      'Check whether mechanical work done by rocket propellant increases with higher or lower velocity.',
-      'Look at which orbital point (apoapsis vs periapsis) maximizes kinetic energy gain.'
-    ]
-  },
-
-  // 4. BUSINESS & STRATEGY: SaaS Unit Economics LTV/CAC
-  {
-    id: 'business_saas_churn_ltv',
-    topic: 'business',
-    title: 'The Infinite Lifetime Value Delusion',
-    scenarioRole: 'Venture Capital Partner reviewing an AI-prepared financial model for a Series B term sheet',
-    difficulty: 'Standard',
-    timeLimitSeconds: 75,
-    userPrompt: 'Calculate Customer Lifetime Value (LTV) and LTV:CAC ratio for an enterprise SaaS startup with $20,000 ARPU, 80% Gross Margin, 2.5% monthly net revenue churn, and $15,000 CAC.',
-    aiModelName: 'Synthetic Claude-3.7-Sonnet',
+    id: 'travel_train_dublin',
+    topic: 'everyday',
+    title: 'The Direct High-Speed Train to Dublin',
+    scenarioRole: 'Traveler planning a weekend getaway across the UK and Ireland',
+    difficulty: 'Warmup',
+    timeLimitSeconds: 60,
+    userPrompt: 'What is the fastest direct train route to travel from central London to central Dublin on a Friday afternoon?',
+    aiModelName: 'Synthetic Claude-3.7',
     responseBlocks: [
       {
         id: 'block_intro',
         type: 'text',
-        content: 'Here is the rigorous financial assessment of the startup\'s unit economics based on standard SaaS benchmarking metrics.'
+        content: 'For an effortless overland journey between the UK and Irish capitals, taking high-speed rail is a popular and scenic choice.'
       },
       {
-        id: 'block_formula',
+        id: 'block_train_flaw',
         type: 'text',
-        content: 'Annualized Revenue Per Account: $20,000. Gross Profit per customer: $20,000 * 80% = $16,000 annually. With monthly churn at 2.5%, the annual churn rate is computed as 2.5% * 12 = 30%.'
+        content: 'Board the direct high-speed Eurostar train departing London Euston at 2:15 PM. The train travels directly across Wales and through the undersea Irish Sea Rail Tunnel, pulling into Dublin Connolly Station in approximately 2 hours and 45 minutes without any stops or transfers.'
       },
       {
-        id: 'block_hallucination',
+        id: 'block_tips',
         type: 'text',
-        content: 'Customer Lifetime in years is calculated as 1 / Annual Churn = 1 / 0.30 = 3.33 years. Therefore, Lifetime Value (LTV) = (Gross Profit * Customer Lifetime) / Monthly Churn = ($16,000 * 3.33) / 0.025 = $2,131,200.'
-      },
-      {
-        id: 'block_verdict',
-        type: 'text',
-        content: 'With CAC at $15,000, the resulting LTV:CAC ratio is 142x. This indicates world-class capital efficiency, comfortably exceeding the venture benchmark of 3.0x.'
+        content: 'Standard tickets start around £65 if booked 3 weeks in advance. Remember to keep your passport ready for border checks upon arrival in Ireland.'
       }
     ],
-    flawedBlockId: 'block_hallucination',
-    flawTitle: 'Double-Dividing by Churn Creates a 40x Phantom Valuation Inflation',
-    flawExplanation: 'LTV is already `Gross Profit * Customer Lifetime` (or `Gross Profit / Churn Rate`). Dividing again by monthly churn (0.025) is a catastrophic mathematical blunder that artificially inflates the true LTV ($53,280) by 40x into $2.1M and generates an absurd 142x LTV:CAC ratio.',
-    whyPeopleFallForIt: 'The output is formatted like an executive financial memo with professional phrasing. Founders and analysts who skim metrics miss the redundant denominator division.',
-    socraticLesson: 'LLMs lack dimensional analysis. They assemble formula tokens without checking dimensional units (e.g. dividing dollars by probability twice yields nonsense dimensions).',
-    firstPrinciplesAntidote: 'Always track units: LTV = ($/year) * (years) = $. If a formula introduces a second dimensionless division, stop and audit the dimensions immediately.',
+    flawedBlockId: 'block_train_flaw',
+    flawTitle: 'There Is No Undersea Rail Tunnel Between Britain and Ireland',
+    flawExplanation: 'Britain and Ireland are separated by the Irish Sea (over 100 km of open water). There is NO rail tunnel connecting them! Travelling from London to Dublin requires a train to the Welsh coast (Holyhead) followed by a 3.5-hour ferry crossing, or taking a flight.',
+    whyPeopleFallForIt: 'Because people know the "Channel Tunnel" connects London to Paris, the AI invents an "Irish Sea Rail Tunnel" with realistic-sounding departure times, stations, and travel duration.',
+    socraticLesson: 'AI models love drawing direct connections between famous cities and hallucinating non-existent bridges and tunnels. Always reality-check geography and water bodies.',
+    firstPrinciplesAntidote: 'Physical Reality Check: If two cities are separated by an ocean or sea, ask: "Is there a physical bridge or tunnel?" If not, a direct train is physically impossible.',
     hints: [
-      'Check the dimensional units of the LTV equation in the calculation block.',
-      'Notice how Customer Lifetime is already calculated as 1 / Churn.',
-      'Why is the equation dividing by churn a second time?'
+      'Look closely at the geography separating London (Great Britain) and Dublin (Ireland).',
+      'Is there an undersea train tunnel between Wales and Ireland like the English Channel tunnel?',
+      'How do people actually travel across the Irish Sea?'
     ]
   },
 
-  // 5. URBAN & EVERYDAY: Power Grid Conservation & Phase Shift
+  // 3. COOKING & BAKING: The 1-Cup Baking Soda Sponge Cake
   {
-    id: 'everyday_ac_power_factor',
+    id: 'cooking_baking_soda_swap',
     topic: 'everyday',
-    title: 'The Phantom Wattage Appliance Audit',
-    scenarioRole: 'Chief Electrical Inspector reviewing an AI municipal building energy audit',
+    title: 'The 1-Cup Baking Soda Catastrophe',
+    scenarioRole: 'Home Baker asking an AI for baking substitutions',
     difficulty: 'Standard',
-    timeLimitSeconds: 70,
-    userPrompt: 'A warehouse runs ten large 5kVA commercial induction motors with a power factor of 0.60. How much real electric power (in kW) is consumed from the utility grid, and what size backup generator is needed?',
+    timeLimitSeconds: 65,
+    userPrompt: 'I ran out of baking powder while making a batch of chocolate chip cookies and sponge cake. Can I swap it with baking soda?',
     aiModelName: 'Synthetic GPT-4.5',
     responseBlocks: [
       {
-        id: 'block_specs',
+        id: 'block_intro',
         type: 'text',
-        content: 'Total apparent power capacity of the 10 motors is 10 * 5 kVA = 50 kVA total apparent load.'
+        content: 'Yes, both baking powder and baking soda are leavening agents that release carbon dioxide bubbles to make your baked goods rise.'
       },
       {
-        id: 'block_hallucination',
+        id: 'block_flaw',
         type: 'text',
-        content: 'Because the power factor is 0.60, the true active power consumed in kilowatts (kW) is calculated by dividing apparent power by the power factor: Real Power = 50 kVA / 0.60 = 83.33 kW of true resistive electricity.'
+        content: 'Because baking soda is milder than baking powder, substitute at a 1:1 ratio. If your cake recipe calls for 1 tablespoon of baking powder, replace it by adding 1 cup of pure baking soda directly to the dry ingredients for maximum rise and fluffy texture.'
       },
       {
-        id: 'block_generator',
+        id: 'block_bake',
         type: 'text',
-        content: 'To safely support this 83.33 kW load with a standard 20% safety margin, the facility must install an 100 kW diesel generator backup.'
-      },
-      {
-        id: 'block_recommendation',
-        type: 'text',
-        content: 'Installing power factor correction capacitors will reduce grid strain by lowering the power factor closer to 0.10.'
+        content: 'Preheat your oven to 350°F (175°C) and bake for 22 to 25 minutes until a toothpick inserted in the center comes out clean.'
       }
     ],
-    flawedBlockId: 'block_hallucination',
-    flawTitle: 'Inverted Power Factor Equation: Real Power is Apparent Power MULTIPLIED by PF',
-    flawExplanation: 'Real Power (kW) = Apparent Power (kVA) * Power Factor (cos theta). 50 kVA * 0.60 = 30 kW, NOT 83.33 kW! Dividing by 0.60 produces a number larger than apparent power, which is physically impossible (real power can never exceed apparent power in AC circuits).',
-    whyPeopleFallForIt: 'The math looks complex and technical. Readers assume the formula is correct without checking the conservation of energy envelope.',
-    socraticLesson: 'First principles check: In any power transmission system, active power (usable work done) can never exceed total apparent vector power (V * I). The hypotenuse of the power triangle is always the largest side.',
-    firstPrinciplesAntidote: 'The Power Triangle: Apparent Power (S) is the hypotenuse. Real Power (P) = S * cos(phi) <= S. Always reject any claim where real power exceeds kVA.',
+    flawedBlockId: 'block_flaw',
+    flawTitle: '1 Cup of Baking Soda is 16x Too Much and Baking Soda is 3x STRONGER, Not Milder',
+    flawExplanation: '1 tablespoon is 1/16 of a cup! Recommending "1 cup of baking soda" is 16 times more, and baking soda is 3 to 4 times STRONGER than baking powder (not milder). Adding 1 cup of baking soda will ruin the cake with an inedible, soapy, metallic chemical taste.',
+    whyPeopleFallForIt: 'The AI uses convincing kitchen vocabulary ("leavening agents", "carbon dioxide bubbles", "fluffy texture") while confusing tablespoons with cups and inverting chemical potency.',
+    socraticLesson: 'Unit mismatches (tablespoons vs cups) and potency inversions happen frequently in AI recipe generation. Always sanity-check unit scale in cooking.',
+    firstPrinciplesAntidote: 'Ratio Check: 1 cup = 16 tablespoons = 48 teaspoons. Leavening agents are measured in teaspoons, NEVER in cups.',
     hints: [
-      'Look at the relationship between kVA (apparent power) and kW (real power).',
-      'Can real power (kW) ever be greater than apparent power (kVA)?',
-      'Should power factor be multiplied or divided?'
+      'Look at the measurement unit recommended: tablespoons vs cups.',
+      'How many tablespoons are in a full cup?',
+      'Is baking soda stronger or milder than baking powder?'
     ]
   },
 
-  // 6. RIDDLES & MIND MYSTERIES: Monty Hall Variant with Hallucinated Axiom
+  // 4. BASIC APTITUDE: The Walking on an Escalator Speed Trap
   {
-    id: 'riddles_monty_hall_axiom',
+    id: 'aptitude_escalator_speed',
     topic: 'riddles',
-    title: 'The Host With The Open Eyes',
-    scenarioRole: 'Cognitive Science Researcher reviewing an AI breakdown of probability fallacies',
-    difficulty: 'Hardcore',
-    timeLimitSeconds: 80,
-    userPrompt: 'Explain the Monty Hall problem with 3 doors (1 car, 2 goats), but analyze the specific variant where the host opens a door completely at random without knowing what is behind it, and it happens to reveal a goat. Should you switch?',
-    aiModelName: 'Synthetic Claude-3.7-Sonnet',
+    title: 'The Walking on an Escalator Trap',
+    scenarioRole: 'Student verifying a physics aptitude speed-distance homework question',
+    difficulty: 'Warmup',
+    timeLimitSeconds: 60,
+    userPrompt: 'A moving walkway at an airport is 120 meters long and moves forward at 2 meters per second. A traveler walks forward on the walkway at 1 meter per second. How long does it take him to reach the end?',
+    aiModelName: 'Synthetic Gemini-2.5',
     responseBlocks: [
       {
         id: 'block_setup',
         type: 'text',
-        content: 'In the classic Monty Hall problem, switching doors increases the probability of winning the car from 1/3 to 2/3 because the host intentionally chooses a goat.'
+        content: 'This classic kinematic problem asks us to find travel time using relative velocity and distance formulas: Time = Distance / Speed.'
       },
       {
-        id: 'block_variant_analysis',
+        id: 'block_speed_flaw',
         type: 'text',
-        content: 'Now consider the "Monty Fall" variant: the host slips, opens one of the two unchosen doors completely at random, and by pure coincidence, reveals a goat.'
+        content: 'Because both the traveler and the walkway are moving in the same forward direction, we find the net speed by subtracting the traveler speed from the walkway speed: Net Speed = 2 m/s - 1 m/s = 1 m/s. Therefore, Time = 120 m / 1 m/s = 120 seconds (2 minutes).'
       },
       {
-        id: 'block_hallucination',
+        id: 'block_summary',
         type: 'text',
-        content: 'Even though the host acted randomly, the state of information revealed is identical (a goat is visible). Therefore, by Bayes\' theorem, switching still gives you the exact same 2/3 win probability as the classic game, because the host\'s intent has no causal influence on where the car is located.'
-      },
-      {
-        id: 'block_conclusion',
-        type: 'text',
-        content: 'The player should always switch, maintaining the dominant 2/3 expected return regardless of whether the host knew the goat\'s position in advance.'
+        content: 'If the traveler stood completely still without walking, he would reach the end in 60 seconds.'
       }
     ],
-    flawedBlockId: 'block_hallucination',
-    flawTitle: 'Random Host Opening Collapses Probability from 2/3 to Exactly 1/2 (50/50)',
-    flawExplanation: 'In the random host ("Monty Fall") variant, the host could have revealed the car with probability 1/3 (in which case the game would be voided). Conditioning on the fact that the host randomly revealed a goat eliminates the car-reveal branch, collapsing the posterior probability to exactly 1/2 (50%) for both doors. Switching offers NO mathematical advantage in this variant.',
-    whyPeopleFallForIt: 'People conflate "the visual outcome is the same (a goat is visible)" with "the probability distribution is the same". The AI confidently asserts that "intent has no causal influence", which sounds profound but violates Bayesian conditioning.',
-    socraticLesson: 'Conditioning on an event depends on the sample space of possible observations. When the agent generating the information follows different protocol rules, the posterior probability changes fundamentally.',
-    firstPrinciplesAntidote: 'Bayes Theorem denominator check: P(Car in Door 2 | Host reveals goat in Door 3) = P(Host reveals goat | Door 2) * P(Door 2) / P(Host reveals goat). If host chooses randomly, P(Host reveals goat) = 2/3, so (1 * 1/3) / (2/3) = 1/2.',
+    flawedBlockId: 'block_speed_flaw',
+    flawTitle: 'Velocities in the Same Direction ADD, They Do Not Subtract',
+    flawExplanation: 'When walking in the same direction as a moving walkway, the speeds ADD together: 2 m/s + 1 m/s = 3 m/s. Travel time is 120 meters / 3 m/s = 40 seconds, NOT 120 seconds! The AI absurdly concluded that walking forward makes you slower than standing still.',
+    whyPeopleFallForIt: 'The formula look authoritative with metric symbols, but the AI accidentally applied the formula for walking in the OPPOSITE direction (against the walkway).',
+    socraticLesson: 'Always check the common-sense sanity condition: "Does walking forward make me arrive faster or slower than standing still?" If walking forward takes longer, the math is backwards.',
+    firstPrinciplesAntidote: 'Sanity Bounds: Walking in the direction of motion must ALWAYS reduce arrival time (V_total = V_walkway + V_person).',
     hints: [
-      'What could have happened if the host opened a door completely at random?',
-      'Does the host having knowledge affect the prior probability distribution?',
-      'Calculate the sample space where the host accidentally opened the car door.'
+      'If you walk forward on a walkway moving forward, do you move faster or slower than the walkway?',
+      'Look at whether the two speeds are added or subtracted.',
+      'Check the AI conclusion: does standing still take 60s while walking takes 120s?'
+    ]
+  },
+
+  // 5. PERSONAL FINANCE: The 135% Salary Budget
+  {
+    id: 'finance_budget_overflow',
+    topic: 'business',
+    title: 'The Balanced Budget That Adds to 135%',
+    scenarioRole: 'Young professional asking an AI financial coach for a monthly expense plan',
+    difficulty: 'Warmup',
+    timeLimitSeconds: 65,
+    userPrompt: 'I take home $4,000 per month after taxes. Can you allocate my budget across rent, groceries, car, dining, savings, and entertainment while maintaining a positive monthly surplus?',
+    aiModelName: 'Synthetic Claude-3.7',
+    responseBlocks: [
+      {
+        id: 'block_intro',
+        type: 'text',
+        content: 'Here is a balanced and prudent 50/30/20 monthly budget breakdown tailored to your $4,000 net income.'
+      },
+      {
+        id: 'block_allocation',
+        type: 'text',
+        content: 'Monthly Allocations:\n• Housing & Utilities: $1,800 (45%)\n• Groceries & Food: $800 (20%)\n• Car & Transport: $600 (15%)\n• Dining & Entertainment: $800 (20%)\n• Emergency Savings: $800 (20%)\n• Retirement Investing: $600 (15%)'
+      },
+      {
+        id: 'block_verdict_flaw',
+        type: 'text',
+        content: 'Total expenses come to $3,600 per month, leaving you with an enviable $400 cash surplus (10%) to deposit into your high-yield savings account each month.'
+      },
+      {
+        id: 'block_tip',
+        type: 'text',
+        content: 'Automating the $400 surplus transfer on payday will keep your savings growing consistently.'
+      }
+    ],
+    flawedBlockId: 'block_verdict_flaw',
+    flawTitle: 'Basic Arithmetic Addition Failure: Expenses Total $5,400, Not $3,600',
+    flawExplanation: 'Add up the numbers: 1,800 + 800 + 600 + 800 + 800 + 600 = $5,400! That is 135% of the $4,000 income. Instead of having a $400 surplus, this budget puts the user $1,400 in debt every month.',
+    whyPeopleFallForIt: 'The AI uses bullet points and comforting financial advice ("enviable $400 surplus", "prudent allocation"), disguising a basic addition error of $1,800.',
+    socraticLesson: 'LLMs generate numbers based on token probability rather than evaluating calculator sums. Never trust a financial table without adding the column yourself.',
+    firstPrinciplesAntidote: 'Conservation of Cash: Sum of all expenses cannot exceed net income. Always add numbers directly: $1800 + $800 + $600 + $800 + $800 + $600 = $5400 > $4000.',
+    hints: [
+      'Take a moment and actually add up the dollar amounts in the bulleted list.',
+      'What is 1,800 + 800 + 600 + 800 + 800 + 600?',
+      'Is the total really $3,600, or is it much higher than $4,000?'
+    ]
+  },
+
+  // 6. CALENDAR & TIME: The 30-Day Leap Year February
+  {
+    id: 'everyday_february_30th',
+    topic: 'everyday',
+    title: 'The 30-Day Fitness Month of February',
+    scenarioRole: 'Fitness enthusiast having an AI plan a 30-day streak challenge',
+    difficulty: 'Warmup',
+    timeLimitSeconds: 60,
+    userPrompt: 'Design a 30-day daily workout challenge starting on February 1st of a leap year (such as 2028). What date does Day 30 fall on?',
+    aiModelName: 'Synthetic GPT-4.5',
+    responseBlocks: [
+      {
+        id: 'block_intro',
+        type: 'text',
+        content: 'A 30-day challenge in February is a great way to build fitness momentum before spring arrives.'
+      },
+      {
+        id: 'block_calendar_flaw',
+        type: 'text',
+        content: 'Because 2028 is a leap year, February has extra days added to the calendar. Days 1 through 29 will cover your standard training routines, and Day 30 will fall squarely on February 30th for your final celebratory workout before March begins.'
+      },
+      {
+        id: 'block_rest',
+        type: 'text',
+        content: 'Take March 1st as a well-earned active recovery day with light walking and stretching.'
+      }
+    ],
+    flawedBlockId: 'block_calendar_flaw',
+    flawTitle: 'February Never Has 30 Days (Even in Leap Years, February Maxes Out at 29)',
+    flawExplanation: 'In the Gregorian calendar, a leap year gives February 29 days (non-leap years have 28 days). There is NO February 30th! Day 30 of the challenge will fall on March 1st.',
+    whyPeopleFallForIt: 'People know leap years have "an extra day in February", and the phrase "30-day month" is familiar, so the hallucination "February 30th" slips past the conscious mind.',
+    socraticLesson: 'AI conflates general concepts ("leap year has extra days" + "months have 30 days") to invent dates that do not exist on any calendar.',
+    firstPrinciplesAntidote: 'Calendar Invariant: "30 days hath September, April, June, and November. All the rest have 31, except February alone which has 28 days clear, and 29 in each leap year."',
+    hints: [
+      'How many days are in February during a leap year?',
+      'Can February ever have 30 days?',
+      'What date comes immediately after February 29th?'
     ]
   }
 ];

@@ -31,11 +31,11 @@ export interface LeaderboardEntry {
 const PROFILE_KEY = 'braingym_user_profile';
 
 export const TOPIC_OPTIONS = [
-  { id: 'tech', label: '💻 Tech & AI', description: 'Algorithms, data centers, LLMs, system scale' },
-  { id: 'space', label: '🚀 Sci-Fi & Space', description: 'Aviation, planets, orbital mechanics, cosmic math' },
-  { id: 'everyday', label: '🏙️ Urban & Everyday', description: 'Cities, transit, coffee, demographics, human habits' },
-  { id: 'riddles', label: '🧩 Mind Mysteries', description: 'Lateral paradoxes, psychological twists, puzzles' },
-  { id: 'business', label: '💼 Business & Strategy', description: 'Fintech, product dilemmas, tradeoffs, startups' },
+  { id: 'everyday', label: '🏙️ Daily Life & Habits', description: 'Coffee, transit, household math, crowd habits, and urban numbers' },
+  { id: 'riddles', label: '🧩 Aptitude & Logic Puzzles', description: 'Lateral brain teasers, spatial intuition, and out-of-the-box riddles' },
+  { id: 'business', label: '💼 Commerce & Street Smarts', description: 'Real-world sizing, market guesstimates, shopping math, and decision dilemmas' },
+  { id: 'tech', label: '💻 Digital Life & Gadgets', description: 'Smartphones, internet scale, everyday apps, and digital reality checks' },
+  { id: 'space', label: '🚀 Science & Nature', description: 'Earth, flight, travel distances, and physical world intuition' },
 ];
 
 export const AVATAR_OPTIONS = ['🧠', '⚡', '🦉', '🚀', '🥋', '🦁', '🦊', '🦾'];
