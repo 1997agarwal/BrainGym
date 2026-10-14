@@ -38,13 +38,20 @@ export const App: React.FC = () => {
     stars: number;
   } | null>(null);
 
-  // Load User Profile on Mount
+  // Load User Profile and handle Challenge Permalinks on Mount
   useEffect(() => {
     const profile = getUserProfile();
     if (!profile) {
       setShowSignup(true);
     } else {
       setCurrentUser(profile);
+    }
+
+    // Direct Challenge Permalink support (?mode=fermi / hunter / memory)
+    const params = new URLSearchParams(window.location.search);
+    const modeParam = params.get('mode');
+    if (modeParam && ['fermi', 'lateral', 'architecture', 'blitz', 'hunter', 'memory'].includes(modeParam)) {
+      setCurrentMode(modeParam as any);
     }
   }, []);
 

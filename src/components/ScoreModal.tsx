@@ -39,7 +39,8 @@ export const ScoreModal: React.FC<ScoreModalProps> = ({
   const handleCopyShare = () => {
     playTick();
     const starStr = '⭐'.repeat(stars);
-    const shareText = `🧠 BrainGym Workout Completed!\n${starStr} Score: ${result.totalScore}/100 [${result.grade}]\nDiscipline: ${mode.toUpperCase()} — "${challengeTitle}"\nTrain your mind daily: https://1997agarwal.github.io/BrainGym`;
+    const challengeUrl = `https://1997agarwal.github.io/BrainGym?mode=${mode}`;
+    const shareText = `🧠 BrainGym Workout Completed!\n${starStr} Score: ${result.totalScore}/100 [${result.grade}]\nDiscipline: ${mode.toUpperCase()} — "${challengeTitle}"\nCan you beat my score? Take the challenge: ${challengeUrl}`;
     navigator.clipboard.writeText(shareText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
