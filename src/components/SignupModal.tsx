@@ -37,6 +37,22 @@ export const SignupModal: React.FC<SignupModalProps> = ({ onComplete }) => {
 
     saveUserProfile(newProfile);
     playFanfare();
+
+    if (email.trim()) {
+      fetch('https://formspree.io/f/mqkenwgb', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          project: 'BrainGym',
+          name: cleanName,
+          email: email.trim(),
+          subject: 'BrainGym Beta Signup',
+          message: `Username: ${cleanName}\nEmail: ${email.trim()}\nTopic: ${topic}\nAvatar: ${avatar}`,
+          _replyto: email.trim()
+        })
+      }).catch(() => {});
+    }
+
     onComplete(newProfile);
   };
 
