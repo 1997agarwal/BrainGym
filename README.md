@@ -81,6 +81,14 @@ When you delegate every sentence curation, every back-of-the-envelope estimation
 - **The Workout**: Retain, manipulate, and reconstruct multi-variable states without writing anything down.
 - **The Progression**: Integrated into a **15-Level Journey Map** rewarding consistency, streak retention, and cognitive XP.
 
+### Topics
+
+The Journey Map is filtered by topic. Each level belongs to one topic, and the map shows only that topic's levels.
+
+- **Offered now:** Daily Life & Habits (10 levels), Aptitude & Logic Puzzles (4 levels), Commerce & Street Smarts (1 level).
+- **Hidden until they have content:** Digital Life & Gadgets (`tech`) and Science & Nature (`space`). They have no levels yet, so they are not shown in the UI.
+- Topic counts are uneven. The map no longer shows "15 levels per topic"; it shows each topic's actual count.
+
 ---
 
 ## 🏛️ Architecture Standard: Dual-Mode Hybrid Showcase
