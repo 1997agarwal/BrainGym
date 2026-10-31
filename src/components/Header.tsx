@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-indigo-100 shadow-sm transition-all duration-200">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         
         {/* Left: Playful Brand Logo */}
         <div 
@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center bg-slate-100/90 p-1 rounded-2xl border border-slate-200 shadow-inner">
           <button
             onClick={() => { playTick(); onSelectMode('map'); }}
-            className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black rounded-xl transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 ${
               isMap
                 ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => { playTick(); onSelectMode('menu'); }}
-            className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black rounded-xl transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-black rounded-xl whitespace-nowrap transition-all flex items-center gap-1.5 ${
               isFreePlay
                 ? 'bg-gradient-to-r from-pink-500 to-amber-500 text-white shadow-md'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
