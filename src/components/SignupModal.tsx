@@ -11,7 +11,7 @@ export const SignupModal: React.FC<SignupModalProps> = ({ onComplete }) => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [avatar, setAvatar] = useState('🧠');
-  const [topic, setTopic] = useState('tech');
+  const [topic, setTopic] = useState('everyday');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

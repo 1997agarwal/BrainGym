@@ -19,9 +19,13 @@ export const LevelMap: React.FC<LevelMapProps> = ({
   onOpenBlitz,
   onProfileUpdated
 }) => {
-  const [activeTopic, setActiveTopic] = useState<string>(userProfile.preferredTopic || 'tech');
-  
-  // Dynamically pull 15 levels specifically for the active category
+  // Fall back to a visible topic if a saved preference is no longer offered (e.g. 'tech', 'space').
+  const savedTopic = userProfile.preferredTopic;
+  const [activeTopic, setActiveTopic] = useState<string>(
+    TOPIC_OPTIONS.some(t => t.id === savedTopic) ? savedTopic : 'everyday'
+  );
+
+  // Levels for the active topic only
   const levels = getLevelsForTopic(activeTopic);
   const unlockedMax = userProfile.unlockedLevel || 1;
 
@@ -160,7 +164,7 @@ export const LevelMap: React.FC<LevelMapProps> = ({
             <span>Choose Your Cognitive Domain:</span>
           </h3>
           <span className="text-[11px] font-bold text-indigo-600">
-            15 Tailored Levels Each
+            {levels.length} {levels.length === 1 ? 'Level' : 'Levels'}
           </span>
         </div>
 

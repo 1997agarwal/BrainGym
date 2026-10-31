@@ -675,9 +675,9 @@ export const ARCHITECTURE_CHALLENGES: ArchitectureChallenge[] = [
 // ----------------------------------------------------------------------
 // 4. ACCESSIBLE 15-LEVEL PROGRESSION MAPS
 // ----------------------------------------------------------------------
-export function getLevelsForTopic(_topic: string): GameLevel[] {
-  // Balanced 15-level Candy Crush progression focusing on everyday guesstimates, aptitude, and fun logic!
-  return [
+// Balanced 15-level Candy Crush progression focusing on everyday guesstimates, aptitude, and fun logic!
+// Each level carries its own topic; getLevelsForTopic filters this list.
+export const GAME_LEVELS: GameLevel[] = [
     { levelNumber: 1, worldNumber: 1, worldName: 'World 1: Everyday Spark', discipline: 'fermi', challengeId: 'nyc-coffee', title: 'Morning Coffee in NYC', shortDesc: 'Estimate daily morning coffee orders in a bustling metropolis', difficultyBadge: 'Warmup', topic: 'everyday' },
     { levelNumber: 2, worldNumber: 1, worldName: 'World 1: Everyday Spark', discipline: 'lateral', challengeId: 'penthouse-elevator', title: 'The 10-Floor Walk', shortDesc: 'Why does a man take the stairs on sunny days but the elevator in rain?', difficultyBadge: 'Warmup', topic: 'riddles' },
     { levelNumber: 3, worldNumber: 1, worldName: 'World 1: Everyday Spark', discipline: 'architecture', challengeId: 'festival-food-truck', title: 'Food Truck Lunch Rush', shortDesc: 'Design an order queue to serve 300 hungry customers per hour', difficultyBadge: 'Standard', topic: 'everyday' },
@@ -695,7 +695,10 @@ export function getLevelsForTopic(_topic: string): GameLevel[] {
     { levelNumber: 13, worldNumber: 3, worldName: 'World 3: Grandmaster Mind', discipline: 'hunter', challengeId: 'cooking_baking_soda_swap', title: 'The 1-Cup Baking Soda Flaw', shortDesc: 'Catch a disastrous recipe substitution that ruins a cake', difficultyBadge: 'Standard', topic: 'everyday' },
     { levelNumber: 14, worldNumber: 3, worldName: 'World 3: Grandmaster Mind', discipline: 'architecture', challengeId: 'subway-schedule', title: 'Metro Rush Hour Scheduling', shortDesc: 'Balance express skips against platform safety at 45,000 commuters/hr', difficultyBadge: 'Hardcore', topic: 'everyday' },
     { levelNumber: 15, worldNumber: 3, worldName: 'World 3: Grandmaster Mind', discipline: 'fermi', challengeId: 'chicago-pianos', title: 'The Chicago Piano Tuners', shortDesc: 'The classic Enrico Fermi trial that started modern guesstimation', difficultyBadge: 'Boss', topic: 'everyday' }
-  ];
+];
+
+export function getLevelsForTopic(topic: string): GameLevel[] {
+  return GAME_LEVELS.filter(level => level.topic === topic);
 }
 
 export function getFermiChallenge(idOrIdx?: string | number): FermiChallenge {

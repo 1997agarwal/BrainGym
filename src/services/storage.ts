@@ -34,8 +34,7 @@ export const TOPIC_OPTIONS = [
   { id: 'everyday', label: '🏙️ Daily Life & Habits', description: 'Coffee, transit, household math, crowd habits, and urban numbers' },
   { id: 'riddles', label: '🧩 Aptitude & Logic Puzzles', description: 'Lateral brain teasers, spatial intuition, and out-of-the-box riddles' },
   { id: 'business', label: '💼 Commerce & Street Smarts', description: 'Real-world sizing, market guesstimates, shopping math, and decision dilemmas' },
-  { id: 'tech', label: '💻 Digital Life & Gadgets', description: 'Smartphones, internet scale, everyday apps, and digital reality checks' },
-  { id: 'space', label: '🚀 Science & Nature', description: 'Earth, flight, travel distances, and physical world intuition' },
+  // 'tech' and 'space' are hidden until they have level content (see README, Topics).
 ];
 
 export const AVATAR_OPTIONS = ['🧠', '⚡', '🦉', '🚀', '🥋', '🦁', '🦊', '🦾'];
@@ -107,7 +106,7 @@ export function recordLevelCompletion(
     profile = {
       username: 'Player_1',
       avatar: '🧠',
-      preferredTopic: 'tech',
+      preferredTopic: 'everyday',
       brainPoints: 100,
       streakCount: 1,
       lastPlayedDate: getTodayString(),
