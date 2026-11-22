@@ -5,11 +5,11 @@
 </p>
 
 <p align="center">
-  <a href="https://1997agarwal.github.io/BrainGym"><img src="https://img.shields.io/badge/Live_Demo-Play_BrainGym-success?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo"></a>
+  <a href="https://harshit.buzz/BrainGym"><img src="https://img.shields.io/badge/Live_Demo-Play_BrainGym-success?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Demo"></a>
 </p>
 
 <p align="center">
-  <a href="https://1997agarwal.github.io/BrainGym"><img src="https://img.shields.io/badge/Live_Demo-Online-brightgreen.svg?logo=githubpages&logoColor=white" alt="Live Demo"></a>
+  <a href="https://harshit.buzz/BrainGym"><img src="https://img.shields.io/badge/Live_Demo-Online-brightgreen.svg?logo=githubpages&logoColor=white" alt="Live Demo"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT"></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-Dual--Mode_Hybrid-orange.svg" alt="Dual-Mode Hybrid"></a>
   <a href="#typescript"><img src="https://img.shields.io/badge/TypeScript-Ready-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
@@ -133,7 +133,7 @@ BrainGym is engineered as a **zero-dependency, dual-mode application**:
 ## 🚀 Getting Started
 
 ### Play in Browser (Instant)
-Simply visit: **[https://1997agarwal.github.io/BrainGym](https://1997agarwal.github.io/BrainGym)**
+Simply visit: **[https://harshit.buzz/BrainGym](https://harshit.buzz/BrainGym)**
 
 ### Run Locally (Web App)
 ```bash
