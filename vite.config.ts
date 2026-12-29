@@ -1,11 +1,10 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Deploying to https://harshit.buzz/BrainGym/
-// base is './' or '/BrainGym/' to work identically on local preview and GH Pages
+// Relative base './' works on both harshit.buzz/BrainGym/ and braingym.harshit.buzz/
 export default defineConfig({
   plugins: [react()],
-  base: process.env.GITHUB_PAGES ? '/BrainGym/' : './',
+  base: './',
   server: {
     port: 3000,
     open: true
