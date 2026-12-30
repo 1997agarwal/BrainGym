@@ -9,11 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="https://braingym.harshit.buzz"><img src="https://img.shields.io/badge/Live_Demo-Online-brightgreen.svg?logo=githubpages&logoColor=white" alt="Live Demo"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License MIT"></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/Architecture-Dual--Mode_Hybrid-orange.svg" alt="Dual-Mode Hybrid"></a>
   <a href="#typescript"><img src="https://img.shields.io/badge/TypeScript-Ready-3178C6.svg?logo=typescript&logoColor=white" alt="TypeScript"></a>
   <a href="ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-v1.0.0-purple.svg" alt="Roadmap"></a>
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/preview.png" alt="BrainGym live app preview" width="880" />
 </p>
 
 ---
